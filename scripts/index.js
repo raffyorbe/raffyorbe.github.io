@@ -801,10 +801,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const placeholders = [
     "Hello, world!",
     "Ask me anything",
-    "Ask me how I design and build",
+    "Ask me how I manage IT systems",
+    "Ask me what I've automated",
     "Ask me about my work's impact",
     "Ask me about my projects",
-    "Ask me how I collaborate",
     "Ask me what managers say about me",
     "Have you tried catching the light?" // the hero light: catch it and draw with it
   ];
