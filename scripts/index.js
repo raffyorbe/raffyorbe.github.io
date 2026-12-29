@@ -121,11 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function playChatBarGlow() {
-    const total = playIntroGlow(glow, glowCore, GLOW_REPLY_BLUR_PEAK_PX);
-    setTimeout(() => {
-      chatBarGlowDone = true;
-      document.dispatchEvent(new Event('chatbarglowdone')); // starts the hero's mobile drift
-    }, total + 100);
+    playIntroGlow(glow, glowCore, GLOW_REPLY_BLUR_PEAK_PX);
   }
 
   // Starts the intro 500ms after the page is actually on screen. The page can load, and even
@@ -135,7 +131,6 @@ document.addEventListener("DOMContentLoaded", function () {
   // by the time you saw it. So while the page is hidden (or prerendering) this waits for it to
   // become visible, and it checks again when the 500ms pause ends.
   let chatBarGlowStarted = false;
-  let chatBarGlowDone = !glow; // no intro glow on the page: nothing to wait for
 
   function pageIsShown() {
     return document.visibilityState === 'visible' && !document.prerendering;
@@ -287,7 +282,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function setHeroChatActive(active) {
     if (heroOverlay) heroOverlay.classList.toggle('chat-active', active);
-    // Pauses the hero's light trail while the chat has the focus (see the trail code below)
+    // Freezes the hero's aurora while the chat has the focus (see the aurora code below)
     document.dispatchEvent(new CustomEvent('herochatchange', { detail: { active } }));
   }
 
@@ -482,8 +477,8 @@ document.addEventListener("DOMContentLoaded", function () {
     return bubble;
   }
 
-  // Render the ✦ "Raffy Orbe" header followed by the message text (the ✦ was the memoji)
-  function setAIMessageContent(textElem, message) {
+  // Render the ✦ "AI Raffy" header followed by the message text (the ✦ was the memoji)
+  function setAIMessageContent(textElem, message, fromAI) {
     textElem.innerHTML = "";
 
     const header = document.createElement("div");
@@ -496,7 +491,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const name = document.createElement("span");
     name.className = "chat-name";
-    name.textContent = "Raffy Orbe";
+    name.textContent = "AI Raffy";
 
     header.appendChild(mark);
     header.appendChild(name);
@@ -528,6 +523,14 @@ document.addEventListener("DOMContentLoaded", function () {
       });
       row.appendChild(status);
       textElem.appendChild(row);
+    }
+
+    // Not under the site's own "can't connect" message
+    if (fromAI) {
+      const note = document.createElement("p");
+      note.className = "chat-note";
+      note.textContent = "AI Raffy can make mistakes. Check info with human Raffy.";
+      textElem.appendChild(note);
     }
   }
 
@@ -659,7 +662,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Swap the loading dots for the reply: the whole bubble, text included, fades up as one.
   // The glow keeps going, with its ring fading in and its speed easing down (settleGlow).
-  function revealReply(bubble, message) {
+  function revealReply(bubble, message, { fromAI = true } = {}) {
     const textElem = bubble.querySelector(".chat-text");
 
     // While loading, the glow breathes (its clip's opacity is animated). Note where it is now,
@@ -667,7 +670,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const glowClip = bubble.querySelector(".chat-glow-clip");
     const breathingOpacity = glowClip ? getComputedStyle(glowClip).opacity : null;
 
-    if (textElem) setAIMessageContent(textElem, message);
+    if (textElem) setAIMessageContent(textElem, message, fromAI);
 
     // Whole-bubble fade-up (.chat-overlay.reply-in in styles/index.css). animationend also
     // bubbles up from the glow's own animations, so only react to the bubble's.
@@ -700,9 +703,12 @@ document.addEventListener("DOMContentLoaded", function () {
   // send button acts as a stop button.
   let pendingRequest = null;
 
+  const starterPrompts = document.querySelectorAll(".starter-prompt");
+
   function setSendButtonMode(isStop) {
     sendBtn.classList.toggle("is-stop", isStop);
     sendBtn.setAttribute("aria-label", isStop ? "Stop" : "Send");
+    starterPrompts.forEach((btn) => { btn.disabled = isStop; }); // one question at a time
   }
 
   // Stop button: cancel the API request and fade the loading bubble out like a close. Nothing
@@ -726,8 +732,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (reply) hideBubble(reply);
   }
 
-  // Send message
-  async function sendMessage() {
+  // Send message. A starter prompt passes refocus: false on touch screens, where focusing the
+  // input afterwards could open the keyboard over the reply.
+  async function sendMessage({ refocus = true } = {}) {
     if (pendingRequest) return;
 
     const message = userInput.value.trim();
@@ -773,7 +780,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // Stopped by the user: no reply, no error message, no sound
         stopped = true;
       } else {
-        revealReply(bubble, "I can't connect to the server right now. Try again in a bit.");
+        revealReply(bubble, "I can't connect to the server right now. Try again in a bit.", { fromAI: false });
         playReplySound();
 
         console.error(error);
@@ -789,7 +796,8 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!stopped) userInput.value = "";
       // Focus stays in the input (moving it to the reply's × on arrival was tried and dropped
       // as distracting). Esc closes the reply, and Tab reaches its ×.
-      if (!handedOff) userInput.focus();
+      if (!handedOff && refocus) userInput.focus();
+      else showPlaceholder(); // nothing focused: bring the placeholder back if the input is empty
     }
 
   }
@@ -805,8 +813,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "Ask me what I've automated",
     "Ask me about my work's impact",
     "Ask me about my projects",
-    "Ask me what managers say about me",
-    "Have you tried catching the light?" // the hero light: catch it and draw with it
+    "Ask me what managers say about me"
   ];
 
   // Each line types out: one span per letter, each flashing in with the chat glow's colors and
@@ -880,7 +887,7 @@ document.addEventListener("DOMContentLoaded", function () {
     setTimeout(() => {
       index = (index + 1) % placeholders.length;
       typePlaceholder(placeholders[index]);
-      if (input !== document.activeElement) placeholderEl.classList.remove("hidden");
+      if (input !== document.activeElement && input.value === "") placeholderEl.classList.remove("hidden");
     }, FADE_MS);
   }
 
@@ -1070,6 +1077,17 @@ document.addEventListener("DOMContentLoaded", function () {
   // Event listeners
   sendBtn.addEventListener("click", () => (pendingRequest ? stopRequest() : sendMessage()));
 
+  // Starter prompts under the chat bar: the question goes into the input and sends, exactly as
+  // if it had been typed
+  starterPrompts.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (pendingRequest) return;
+      userInput.value = btn.textContent.trim();
+      hidePlaceholder();
+      sendMessage({ refocus: !window.matchMedia("(hover: none)").matches });
+    });
+  });
+
   // Esc closes a reply bubble (like its × button) and puts focus back in the chat input.
   // While loading there's no ×; the send button's stop handles that.
   document.addEventListener("keydown", (e) => {
@@ -1154,7 +1172,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     catch (error) {
       if (error.name === "AbortError") return; // replaced by another chat: nothing to show
-      revealReply(bubble, "I can't connect to the server right now. Try again in a bit.");
+      revealReply(bubble, "I can't connect to the server right now. Try again in a bit.", { fromAI: false });
       playReplySound();
       console.error(error);
     }
@@ -1202,452 +1220,212 @@ document.addEventListener("DOMContentLoaded", function () {
   //   }, 3000);
   // });
 
-  // Hero T-rex: the pixel T-rex on the chat bar is wary of the hero light (it does look like a
-  // meteor). When someone catches the light and drags it close, it panics: it turns its back
-  // on the light and runs in place, then calms down a moment after and faces left again. The
-  // hero light's draw loop below feeds it the light's position each frame, so it reacts only
-  // while the light is running (never under reduced motion). Watching the light pass (turning toward it, looking up) was tried and dropped.
-  const dino = document.querySelector(".chat-dino");
-  let dinoSeesLight = () => {};
-  if (dino) {
-    const PANIC_RANGE = 200; // px from the T-rex at which a caught light sets off a panic
-    const PANIC_HOLD = 900;  // ms it keeps panicking after the light is let go or pulled away
-    let calmTimer = null;
+  // Hero aurora: slow curtains of northern lights across the black hero, drawn by a WebGL
+  // shader. Three curtains hang in the sky as wandering, folding lines (seen from below)
+  // extruded upward, so folds, rays and perspective come out as they do in the real thing:
+  // green along the lower edge, cooling into violet higher up.
+  // Every page load picks a new sky: where the curtains hang, how they fold, which way and how
+  // fast they drift, how bright each one is and the color balance, so no two visits match.
+  // It's drawn small and scaled up (an aurora is soft anyway) at 30fps, only while the hero is
+  // on screen and the tab is visible. A chat bubble freezes it under the frosted layer. Under
+  // prefers-reduced-motion it's a single still frame; without WebGL the hero is plain black.
+  const heroCell = document.querySelector(".home-cell");
+  const auroraCanvas = heroCell && heroCell.querySelector(".home-aurora");
+  const gl = auroraCanvas && auroraCanvas.getContext("webgl", { alpha: false, antialias: false, depth: false });
 
-    // x, y: the light's head in client px; lit: whether it's showing; caught: held by a cursor
-    // or finger. Does nothing (not even a layout read) unless the light is caught.
-    dinoSeesLight = (x, y, lit, caught) => {
-      if (!lit || !caught) return;
-      const r = dino.getBoundingClientRect();
-      const dx = x - (r.left + r.width / 2);
-      if (Math.hypot(dx, y - (r.top + r.height / 2)) >= PANIC_RANGE) return;
-      dino.classList.add("is-panicking");
-      // Runs away from the light: faces right when it's on the left. Right above it (within a
-      // few px either way) it keeps the way it's facing, so it doesn't flicker.
-      if (Math.abs(dx) > 8) dino.classList.toggle("faces-right", dx < 0);
-      clearTimeout(calmTimer);
-      calmTimer = setTimeout(() => dino.classList.remove("is-panicking", "faces-right"), PANIC_HOLD);
+  if (gl) {
+    const MAX_PIXELS = 100000;    // drawn size of the canvas, whatever the screen's
+    const FRAME_MS = 1000 / 30;
+    const rand = (min, max) => min + Math.random() * (max - min);
+
+    // This visit's sky
+    const pace = rand(0.8, 1.25);
+    const sky = {
+      seed: [rand(0, 200), rand(0, 200)],
+      drift: (Math.random() < 0.5 ? -1 : 1) * rand(0.6, 1.2), // sideways: left or right
+      hue: Math.random(),                                     // 0: mostly green, 1: more violet
+      tilt: rand(-0.35, 0.35),                                // the curtains' slant
+      // How far away each curtain hangs (nearer is higher on screen), and how bright it is
+      place: [rand(0.62, 0.8), rand(0.95, 1.2), rand(1.5, 2)],
+      strength: [rand(0.55, 1), rand(0.7, 1), rand(0.4, 0.8)]
     };
-  }
 
-  // Hero light trail: a glowing streak that follows the cursor across the black hero, white at
-  // the head and cooling through the chat glow's colors as it fades. Points are drawn as
-  // pre-rendered soft dots with additive blending, and the loop stops once the trail has
-  // faded, so an idle hero costs nothing.
-  // The trail drifts on its own (starting once the chat bar's intro glow has finished,
-  // launching out from behind the center of the chat bar as if the intro's energy escaped; it
-  // flies back into the bar while the bar is in use) along a wandering path. Its head can be
-  // caught, with a mouse or a finger, and dragged to draw (the catch sets off the hero wave);
-  // let go, it glides back into the drift. The drift
-  // only runs while the hero is on screen and the tab is visible. While a chat bubble is
-  // showing, the trail is paused on every device.
-  // Whether a press at a point would catch the light (set by the hero light below). The hero
-  // glitch skips those presses: a catch's cue is the character wave, not a glitch.
-  let pressCatchesLight = () => false;
-  const glowCell = document.querySelector(".home-cell");
-  const glowCanvas = glowCell && glowCell.querySelector(".home-glow");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const VERTEX = "attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }";
+    const FRAGMENT = `
+      precision highp float;
+      uniform vec2 size;
+      uniform float time;
+      uniform vec2 seed;
+      uniform float drift;
+      uniform float hue;
+      uniform float tilt;
+      uniform vec3 place;
+      uniform vec3 strength;
 
-  if (glowCanvas && !reduceMotion) {
-    const ctx = glowCanvas.getContext("2d");
-    const TRAIL_LIFE = 900;   // ms a trail point takes to fade out
-    const SPACING = 6;        // px between interpolated points, so fast moves stay continuous
-    const HEAD_RADIUS = 72;   // px, the streak's width at the head (it was 90 when it followed the cursor)
-    const HALO_RADIUS = 380;  // px, the wide dim light around the head
-    // Head-to-tail colors: the chat glow's ring (.chat-glow-color), read backwards from its
-    // white, so the trail cycles through every glow color with white leading
-    const TRAIL_COLORS = ["#ffffff", "#ffd9a8", "#ff9d52", "#6a1fd0", "#5a2fd0", "#d089ff"];
-
-    // One soft radial dot per color, drawn once and stamped with drawImage
-    function makeDot(color) {
-      const size = 128;
-      const c = document.createElement("canvas");
-      c.width = c.height = size;
-      const g = c.getContext("2d");
-      const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      grad.addColorStop(0, color);
-      grad.addColorStop(0.35, color + "66");
-      grad.addColorStop(1, color + "00");
-      g.fillStyle = grad;
-      g.fillRect(0, 0, size, size);
-      return c;
-    }
-    const dots = TRAIL_COLORS.map(makeDot);
-    const haloDot = makeDot("#d089ff");
-
-    let points = [];          // { x, y, t } in CSS px relative to the canvas
-    let head = null;          // last pointer position, for the halo
-    let headAlpha = 0;        // halo fades in on enter, out on leave
-    let pointerInside = false;
-    let rafId = null;
-
-    // Touch-only devices (phones, tablets without a mouse)
-    const touchOnly = window.matchMedia("(hover: none)").matches;
-    // The drift moves fast and draws a slimmer streak with a smaller halo, so on a phone it
-    // reads as sweeping lines of light rather than a floating circle
-    const DRIFT_SPEED = 3;
-    // Where along its path the drift starts, picked at random on every launch. The path is a
-    // function of time, and the page clock restarts at 0 on every load, so without this the
-    // light traced the same path every visit.
-    let driftPhase = Math.random() * 1000;
-    const headRadius = touchOnly ? 55 : HEAD_RADIUS;
-    const haloRadius = touchOnly ? 260 : HALO_RADIUS;
-    // Each dot's strength (0.12 suited the original 90px desktop streak; the slimmer streaks
-    // stack fewer dots, so they need more)
-    const streakAlpha = touchOnly ? 0.2 : 0.18;
-    const haloAlpha = 0.3;   // the halo's strength, the same everywhere (web was 0.22)
-    let heroVisible = false;
-    // While a chat bubble is showing, the trail is paused (no cursor, finger or drift) and
-    // whatever is lit fades out, so the focus stays on the chat. It picks up again once the
-    // bubble closes.
-    let chatActive = false;
-    document.addEventListener("herochatchange", (e) => {
-      chatActive = e.detail.active;
-      if (chatActive) {
-        pointerInside = false;
-        fingerDown = false;
-        release = null;
-        recall = null; // a chat switches the drift off at once, no flight back into the bar
-      } else {
-        launchNext = true; // the chat closed: relaunch from the bar
+      float hash(vec2 p) {
+        vec3 q = fract(vec3(p.xyx) * 0.1031);
+        q += dot(q, q.yzx + 33.33);
+        return fract((q.x + q.y) * q.z);
       }
-      start(); // fades out what's lit, or restarts the drift
-    });
 
-    // The drift waits for the chat bar's intro glow to finish, so the two don't compete
-    let introDone = chatBarGlowDone;
-    document.addEventListener("chatbarglowdone", () => {
-      introDone = true;
-      start();
-    });
-    let fingerDown = false;
-    let release = null;        // { x, y, t, launch } where the glide back into the drift starts
-    const DRIFT_RETURN = 1200; // ms to glide from the lifted finger back onto the drift path
-    const DRIFT_LAUNCH = 1600; // ms for the launch out from behind the chat bar to join the path
-    const chatBar = document.querySelector(".floating-chatbar");
-    let wasDrifting = false;
+      // Smooth noise, -1 to 1
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = p - i;
+        f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y) * 2.0 - 1.0;
+      }
 
-    // The drift launches from behind the center of the chat bar on a fresh load, after a chat
-    // closes, and when the user leaves the chat bar. The bar covers the canvas there, so the
-    // light seems to escape from behind it. Coming back to the hero (a scroll, the tab) it just
-    // picks up its path again, and a finger lift glides from the finger.
-    let launchNext = true;
+      // How much light one curtain gives at a point (x: across the view, y: distance away)
+      float curtain(vec2 p, float at, float id) {
+        vec2 s = seed + id * 19.7;
+        float x = p.x + time * drift * 0.022;
+        // Folds: the curtain is pushed back and forth, and sideways so it can double back
+        p.x += 0.30 * noise(vec2(p.y * 2.6 + time * 0.05, x * 1.7) + s);
+        float path = at + tilt * p.x
+                   + 0.34 * noise(vec2(p.x * 1.25 - time * drift * 0.030, time * 0.050) + s)
+                   + 0.12 * noise(vec2(p.x * 3.60 + time * drift * 0.045, time * 0.090) + s + 7.0);
+        float away = p.y - path;
+        float line = exp(-abs(away) * 17.0) + 0.16 * exp(-abs(away) * 4.0);
+        if (line < 0.02) return 0.0;                     // nothing to see: skip the rest
+        // Some stretches glow while others fade out
+        float glow = 0.18 + 0.82 * smoothstep(-0.55, 0.50, noise(vec2(x * 1.10, time * 0.070) + s + 40.0));
+        // Rays: fine streaks standing along the curtain
+        float rays = 0.70 + 0.24 * noise(vec2(p.x * 13.0 + time * 0.20, time * 0.30) + s)
+                          + 0.16 * noise(vec2(p.x * 31.0 - time * 0.30, time * 0.45) + s);
+        return line * glow * rays;
+      }
 
-    function chatBarCenter() {
-      const b = chatBar.getBoundingClientRect();
-      const c = glowCanvas.getBoundingClientRect();
-      return { x: b.left + b.width / 2 - c.left, y: b.top + b.height / 2 - c.top };
-    }
+      void main() {
+        vec2 uv = gl_FragCoord.xy / size;
+        float x = (uv.x - 0.5) * max(size.x / size.y, 0.85);
+        // Looking up: the top of the hero is overhead, the bottom is near the horizon
+        vec2 ray = vec2(x, 0.62) / (0.20 + uv.y * 0.95);
 
-    function launchFromChatBar(now) {
-      if (!chatBar) return;
-      const at = chatBarCenter();
-      points = []; // no streak back to wherever the trail last was
-      driftPhase = Math.random() * 1000; // a fresh path every launch
-      release = { x: at.x, y: at.y, t: now, launch: true };
-    }
-
-    // While the user is in the chat bar (they tapped it), the drift flies back into the bar's
-    // center and goes out, as if returning to where it came from; leaving the bar launches it
-    // again. Only a tap, click or Tab into it counts: the script's own focus() calls (after a
-    // reply, on Esc) don't. A chat (loading or reply, with the frost) switches it off at once instead.
-    const DRIFT_RECALL = 900;  // ms to fly back into the chat bar
-    let barActive = false;
-    let recall = null;         // { x, y, t } where the flight back into the bar starts
-    if (chatBar) {
-      const barInput = chatBar.querySelector("input");
-      function useBar() {
-        if (barActive) return;
-        const wasOut = isDrifting(); // checked before the bar counts as active, which ends it
-        barActive = true;
-        if (wasOut && head) {
-          recall = { x: head.x, y: head.y, t: performance.now() };
-          release = null;
-          start();
+        const float STEPS = 28.0;
+        // Offsets each pixel's steps a little, so they don't show as bands: a 2x2 checker, fine
+        // enough for the scaling up to smooth away (plain noise left grain, and a wider pattern
+        // left faint diagonal lines)
+        vec2 cell = mod(floor(gl_FragCoord.xy), 2.0);
+        float jitter = (abs(cell.x - cell.y) * 2.0 + cell.y) * 0.25 + 0.125;
+        vec3 low = mix(vec3(0.08, 1.00, 0.45), vec3(0.10, 0.90, 0.68), hue);
+        vec3 high = mix(vec3(0.34, 0.26, 0.95), vec3(0.70, 0.20, 0.98), hue);
+        vec3 light = vec3(0.0);
+        for (float i = 0.0; i < STEPS; i++) {
+          float h = (i + jitter) / STEPS;                // height within the curtain, 0 to 1
+          vec2 p = ray * (1.0 + h * 0.95);
+          float d = curtain(p, place.x, 0.0) * strength.x
+                  + curtain(p, place.y, 1.0) * strength.y
+                  + curtain(p, place.z, 2.0) * strength.z;
+          vec3 color = mix(low, high, smoothstep(0.10, 0.70 - 0.25 * hue, h));
+          light += color * d * exp(-h * 2.4) * smoothstep(0.0, 0.05, h);
         }
-      }
-      function leaveBar() {
-        if (!barActive) return;
-        barActive = false;
-        recall = null;
-        launchNext = true;
-        start();
-      }
-      chatBar.addEventListener("touchstart", useBar, { passive: true });
-      // A mouse focuses the input on press, so a press that leaves it unfocused (on the bar's
-      // padding) wasn't using the bar: send the light back out. (A tap focuses on release, so
-      // touch can't be checked this way.)
-      chatBar.addEventListener("mousedown", () => {
-        useBar();
-        setTimeout(() => {
-          if (document.activeElement !== barInput) leaveBar();
-        }, 0);
+        light *= 9.0 / STEPS;
+        light *= smoothstep(0.05, 0.40, uv.y);           // fades toward the horizon
+        vec3 c = 1.0 - exp(-light);
+        // Dimmer behind the name and the chat bar, so white text stays readable on a bright sky
+        c *= 0.62 + 0.38 * smoothstep(0.55, 1.7, length(vec2(x / 0.55, (uv.y - 0.52) / 0.20)));
+        gl_FragColor = vec4(c + (jitter - 0.5) / 255.0, 1.0);
+      }`;
+
+    let uniforms = null;
+
+    function setUpAurora() {
+      const program = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]].forEach(([type, source]) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
       });
-      // Tabbing into the input uses the bar too. Only a Tab counts, so the script's own
-      // focus() calls (after a reply, on Esc) still don't.
-      let tabbing = false;
-      document.addEventListener("keydown", (e) => { if (e.key === "Tab") tabbing = true; });
-      document.addEventListener("keyup", (e) => { if (e.key === "Tab") tabbing = false; });
-      barInput.addEventListener("focus", () => {
-        if (tabbing) useBar();
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+      gl.useProgram(program);
+      // One triangle that covers the canvas
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(program, "a");
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      uniforms = {};
+      ["size", "time", "seed", "drift", "hue", "tilt", "place", "strength"].forEach((name) => {
+        uniforms[name] = gl.getUniformLocation(program, name);
       });
-      barInput.addEventListener("blur", leaveBar);
-    }
-    let cssW = 0;
-    let cssH = 0;
-    // The canvas only holds soft gradients, so it renders at half the CSS size and the browser
-    // scales it up. Looks the same, but uses a quarter of the memory of 1x (a sixteenth of a
-    // 2x retina canvas), e.g. about 1.2MB instead of 20MB on a 1440×900 retina hero.
-    const scale = 0.5;
-
-    function resize() {
-      const r = glowCanvas.getBoundingClientRect();
-      cssW = r.width;
-      cssH = r.height;
-      glowCanvas.width = Math.round(r.width * scale);
-      glowCanvas.height = Math.round(r.height * scale);
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    function addPoint(clientX, clientY) {
-      const r = glowCanvas.getBoundingClientRect();
-      addPointAt(clientX - r.left, clientY - r.top, performance.now());
-      pointerInside = true;
-      start();
+      gl.uniform2fv(uniforms.seed, sky.seed);
+      gl.uniform1f(uniforms.drift, sky.drift);
+      gl.uniform1f(uniforms.hue, sky.hue);
+      gl.uniform1f(uniforms.tilt, sky.tilt);
+      gl.uniform3fv(uniforms.place, sky.place);
+      gl.uniform3fv(uniforms.strength, sky.strength);
+      return true;
     }
 
-    // x, y in CSS px relative to the canvas
-    function addPointAt(x, y, now) {
-      const last = points[points.length - 1];
-      if (last && now - last.t < TRAIL_LIFE) {
-        const dist = Math.hypot(x - last.x, y - last.y);
-        const steps = Math.min(Math.floor(dist / SPACING), 60);
-        for (let i = 1; i < steps; i++) {
-          const f = i / steps;
-          points.push({ x: last.x + (x - last.x) * f, y: last.y + (y - last.y) * f, t: last.t + (now - last.t) * f });
-        }
-      }
-      points.push({ x, y, t: now });
-      head = { x, y };
+    let clock = 0;          // seconds of aurora time; stands still while it's paused
+    let lastFrame = 0;
+    let auroraRaf = null;
+    let onScreen = false;
+    let chatShowing = false;
+    const stillOnly = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function drawAurora() {
+      if (!uniforms || !auroraCanvas.width) return;
+      gl.viewport(0, 0, auroraCanvas.width, auroraCanvas.height);
+      gl.uniform2f(uniforms.size, auroraCanvas.width, auroraCanvas.height);
+      gl.uniform1f(uniforms.time, clock);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      auroraCanvas.classList.add("is-lit"); // fades in on the first frame
     }
 
-    function isDrifting() {
-      return introDone && heroVisible && !chatActive && !fingerDown && !document.hidden &&
-        (!barActive || recall !== null);
+    function sizeAurora() {
+      const w = heroCell.clientWidth;
+      const h = heroCell.clientHeight;
+      if (!w || !h) return;
+      const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (w * h)));
+      auroraCanvas.width = Math.round(w * scale);
+      auroraCanvas.height = Math.round(h * scale);
+      drawAurora(); // resizing clears the canvas
     }
 
-    // A slow wandering path: two sine waves per axis at unrelated speeds, so it never visibly
-    // repeats. Roughly 300–750px/s on a phone.
-    function driftPosition(now) {
-      if (recall) {
-        // Flying back into the chat bar (ease-in-out, so it visibly sets off at once and slips
-        // in behind the bar), then the drift ends. A cubic ease-in was tried: it sat still for
-        // the first half and read as a fade, not a return.
-        const to = chatBarCenter();
-        const k = Math.min(1, (now - recall.t) / DRIFT_RECALL);
-        const e = k * k * (3 - 2 * k);
-        const pos = { x: recall.x + (to.x - recall.x) * e, y: recall.y + (to.y - recall.y) * e };
-        if (k === 1) recall = null;
-        return pos;
-      }
-      const t = (now / 1000) * DRIFT_SPEED + driftPhase;
-      const x = cssW * (0.5 + 0.36 * Math.sin(t * 0.53) + 0.08 * Math.sin(t * 1.37 + 2));
-      const y = cssH * (0.45 + 0.26 * Math.sin(t * 0.71 + 1) + 0.06 * Math.sin(t * 1.73));
-      if (!release) return { x, y };
-      // Glide from the launch point or the lifted finger onto the path. The launch eases out
-      // (it bursts out fast, then settles into the drift); a finger lift uses a smoothstep.
-      const k = Math.min(1, (now - release.t) / (release.launch ? DRIFT_LAUNCH : DRIFT_RETURN));
-      const e = release.launch ? 1 - Math.pow(1 - k, 3) : k * k * (3 - 2 * k);
-      const pos = { x: release.x + (x - release.x) * e, y: release.y + (y - release.y) * e };
-      if (k === 1) release = null;
-      return pos;
+    function auroraFrame(now) {
+      auroraRaf = null;
+      if (!onScreen || chatShowing || document.hidden || stillOnly.matches || !uniforms) return;
+      auroraRaf = requestAnimationFrame(auroraFrame);
+      const elapsed = now - lastFrame;
+      if (elapsed < FRAME_MS - 2) return;
+      lastFrame = now;
+      clock += Math.min(elapsed, 100) / 1000 * pace; // no jump after a pause
+      drawAurora();
     }
 
-    function start() {
-      if (rafId === null) rafId = requestAnimationFrame(draw);
+    function runAurora() {
+      if (auroraRaf === null) auroraRaf = requestAnimationFrame(auroraFrame);
     }
 
-    function draw(now) {
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.globalCompositeOperation = "lighter";
-
-      const drifting = isDrifting();
-      if (drifting && !wasDrifting && !release && !recall) {
-        if (launchNext) launchFromChatBar(now);
-        else points = []; // resuming its path elsewhere: no streak from where it last was
-        launchNext = false;
-      }
-      wasDrifting = drifting;
-      if (drifting) {
-        const d = driftPosition(now);
-        addPointAt(d.x, d.y, now);
-      } else if (fingerDown && head) {
-        // Keep a finger that's held still glowing (touch events only fire on movement)
-        addPointAt(head.x, head.y, now);
-      }
-
-      // Wide dim halo lighting the area around the cursor
-      const haloTarget = pointerInside || drifting ? 1 : 0;
-      headAlpha += (haloTarget - headAlpha) * 0.08;
-      if (Math.abs(haloTarget - headAlpha) < 0.01) headAlpha = haloTarget;
-      if (head && headAlpha > 0.01) {
-        ctx.globalAlpha = haloAlpha * headAlpha;
-        ctx.drawImage(haloDot, head.x - haloRadius, head.y - haloRadius, haloRadius * 2, haloRadius * 2);
-      }
-      // The T-rex panics at a caught light dragged close (see the hero T-rex above)
-      if (head && grabbing) {
-        const r = glowCanvas.getBoundingClientRect();
-        dinoSeesLight(r.left + head.x, r.top + head.y, headAlpha > 0.3, grabbing);
-      }
-
-      // The streak, oldest first so the bright head lands on top
-      points = points.filter(p => now - p.t < TRAIL_LIFE);
-      for (const p of points) {
-        // 0 at the head, 1 at the tail. The frame's timestamp can be slightly older than the
-        // newest event's, so clamp at 0.
-        const age = Math.max(0, (now - p.t) / TRAIL_LIFE);
-        const fade = Math.pow(1 - age, 1.4);
-        const radius = headRadius * (1 - age * 0.4);
-        // Cross-fade between the two nearest colors so the streak shifts smoothly
-        const pos = age * (dots.length - 1);
-        const i = Math.min(Math.floor(pos), dots.length - 2);
-        const mix = pos - i;
-        // Stamps too faint to show (the tail's end, the far side of a cross-fade) are skipped
-        const a0 = streakAlpha * fade * (1 - mix);
-        const a1 = streakAlpha * fade * mix;
-        if (a0 > 0.002) {
-          ctx.globalAlpha = a0;
-          ctx.drawImage(dots[i], p.x - radius, p.y - radius, radius * 2, radius * 2);
-        }
-        if (a1 > 0.002) {
-          ctx.globalAlpha = a1;
-          ctx.drawImage(dots[i + 1], p.x - radius, p.y - radius, radius * 2, radius * 2);
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      // Keep going while the trail is fading or the halo is still easing in or out. Once both
-      // settle the canvas keeps its last frame, so a resting cursor costs nothing.
-      if (points.length || headAlpha !== haloTarget || drifting || fingerDown) {
-        rafId = requestAnimationFrame(draw);
-      } else {
-        rafId = null;
-      }
+    if (setUpAurora()) {
+      new ResizeObserver(sizeAurora).observe(heroCell);
+      new IntersectionObserver((entries) => {
+        onScreen = entries[entries.length - 1].isIntersecting;
+        runAurora();
+      }).observe(heroCell);
+      document.addEventListener("visibilitychange", runAurora);
+      stillOnly.addEventListener("change", runAurora);
+      document.addEventListener("herochatchange", (e) => {
+        chatShowing = e.detail.active;
+        runAurora();
+      });
+      // The browser can take the graphics context away (a phone short on memory) and hand it back
+      auroraCanvas.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        uniforms = null;
+      });
+      auroraCanvas.addEventListener("webglcontextrestored", () => {
+        if (!setUpAurora()) return;
+        drawAurora();
+        runAurora();
+      });
     }
-
-    // Listen on the whole document and test against the hero's box, rather than listening on
-    // the hero itself, so the floating navbar (which sits over the hero but lives outside it)
-    // counts as hero area too and the trail keeps going under it.
-    function inHero(clientX, clientY) {
-      const r = glowCell.getBoundingClientRect();
-      return clientX >= r.left && clientX < r.right && clientY >= r.top && clientY < r.bottom;
-    }
-
-    // Catching the light, the same with a mouse or a finger: a press on the light's head (not on
-    // a link, button, the chat bar or a bubble) grabs it, and it follows the cursor or finger,
-    // drawing, until it's let go or leaves the hero; then it glides back into the drift. The
-    // catch sets off a wave of characters (the hero wave below) instead of a glitch. Anywhere
-    // else, a press glitches (while the hero glitch is on), and a finger scrolls the page as usual.
-    let grabbing = false;
-    let grabTouch = null;     // the finger holding the light, by touch identifier
-    const CATCH = 0.9;        // the catch reaches 0.9x the head's radius: aim for the bright core
-    const TOUCH_CATCH = 1.5;  // a fingertip is less precise than a cursor: a wider catch
-    function overHead(clientX, clientY, reach = 1) {
-      if (!head || !isDrifting()) return false;
-      const r = glowCanvas.getBoundingClientRect();
-      return Math.hypot(clientX - r.left - head.x, clientY - r.top - head.y) <= headRadius * CATCH * reach;
-    }
-    function onControl(target) {
-      return target.closest && target.closest("a, button, input, .chat-glass, .chat-overlay, .floating-navbar");
-    }
-    pressCatchesLight = (clientX, clientY, touch) =>
-      !grabbing && !chatActive && inHero(clientX, clientY) && overHead(clientX, clientY, touch ? TOUCH_CATCH : 1);
-    function grab(clientX, clientY) {
-      grabbing = true;
-      fingerDown = true;
-      release = null;
-      glowCell.classList.remove("hero-grabbable");
-      document.documentElement.classList.add("hero-grabbing");
-      addPoint(clientX, clientY);
-      // A catch sets off the character wave (see the hero wave below)
-      document.dispatchEvent(new CustomEvent("herocatch", { detail: { x: clientX, y: clientY } }));
-    }
-    function letGo() {
-      if (!grabbing) return;
-      grabbing = false;
-      grabTouch = null;
-      fingerDown = false;
-      pointerInside = false;
-      document.documentElement.classList.remove("hero-grabbing");
-      if (head) release = { x: head.x, y: head.y, t: performance.now() };
-      start();
-    }
-    function dragTo(clientX, clientY) {
-      if (chatActive || !inHero(clientX, clientY)) letGo();
-      else addPoint(clientX, clientY);
-    }
-
-    // Mouse: a grab cursor shows over the head; while it's held, a grabbing cursor everywhere
-    // and no text selection
-    const isMouse = (e) => e.pointerType === "mouse" || e.pointerType === "pen";
-    document.addEventListener("pointerdown", (e) => {
-      if (!isMouse(e) || e.button !== 0 || chatActive || onControl(e.target)) return;
-      if (!inHero(e.clientX, e.clientY) || !overHead(e.clientX, e.clientY)) return;
-      e.preventDefault();
-      grab(e.clientX, e.clientY);
-    });
-    document.addEventListener("pointermove", (e) => {
-      if (!isMouse(e)) return;
-      if (grabbing) {
-        dragTo(e.clientX, e.clientY);
-        return;
-      }
-      glowCell.classList.toggle("hero-grabbable",
-        !chatActive && inHero(e.clientX, e.clientY) && !onControl(e.target) && overHead(e.clientX, e.clientY));
-    });
-    document.addEventListener("pointerup", (e) => { if (isMouse(e)) letGo(); });
-    document.addEventListener("pointercancel", (e) => { if (isMouse(e)) letGo(); });
-    window.addEventListener("blur", letGo);
-
-    // Touch: touch events on the hero, not pointer events (those are cancelled once a scroll
-    // starts). They aren't passive, so a touch that catches the light can cancel its default
-    // and the page doesn't scroll while the light is held. They're on the hero alone, so
-    // touches elsewhere on the page never wait on this script.
-    glowCell.addEventListener("touchstart", (e) => {
-      if (grabbing || chatActive || e.touches.length !== 1 || onControl(e.target)) return;
-      const t = e.touches[0];
-      if (!inHero(t.clientX, t.clientY) || !overHead(t.clientX, t.clientY, TOUCH_CATCH)) return;
-      e.preventDefault();
-      grabTouch = t.identifier;
-      grab(t.clientX, t.clientY);
-    }, { passive: false });
-    glowCell.addEventListener("touchmove", (e) => {
-      if (grabTouch === null) return;
-      const t = [...e.changedTouches].find((touch) => touch.identifier === grabTouch);
-      if (!t) return;
-      e.preventDefault();
-      dragTo(t.clientX, t.clientY);
-    }, { passive: false });
-    function onTouchEnd(e) {
-      if (grabTouch !== null && [...e.changedTouches].some((touch) => touch.identifier === grabTouch)) letGo();
-    }
-    glowCell.addEventListener("touchend", onTouchEnd);
-    glowCell.addEventListener("touchcancel", onTouchEnd);
-
-    // Run the drift only while the hero is on screen and the tab is visible. The draw loop
-    // stops by itself once isDrifting() turns false and the trail fades.
-    new IntersectionObserver((entries) => {
-      heroVisible = entries[0].isIntersecting;
-      if (heroVisible) start();
-    }).observe(glowCell);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) start();
-    });
   }
-
 
   // Hero glitch: a click or tap on the hero (not on its controls) glitches a piece of pixel art
   // into view at that point, in the style of Watch Dogs 2's DedSec art: a 1-bit sprite in one
@@ -1660,7 +1438,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Disabled for now: its canvas (.home-glitch) is commented out in index.html, so this block
   // is skipped. Uncomment the canvas to bring the glitch back.
   const glitchCanvas = document.querySelector(".home-glitch");
-  if (glitchCanvas && glowCell && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (glitchCanvas && heroCell && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const gctx = glitchCanvas.getContext("2d");
     const GLITCH_LIFE = 1300;   // ms from first flicker to gone
     const GLITCH_IN = 220;      // ms of heavy glitching on arrival
@@ -2014,209 +1792,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // A press on the hero's empty space (not its links, buttons, the chat bar or a chat bubble)
     // glitches the moment it goes down, a finger or a mouse button alike, so swipes and scrolls
-    // that start on the hero count too. Not a press that catches the light: its cue is the hero
-    // wave. Pointer events rather than `click`, which iOS Safari doesn't send for taps on
-    // non-interactive areas.
-    glowCell.addEventListener("pointerdown", (e) => {
+    // that start on the hero count too. Pointer events rather than `click`, which iOS Safari
+    // doesn't send for taps on non-interactive areas.
+    heroCell.addEventListener("pointerdown", (e) => {
       if (glitchChat || !e.isPrimary || e.button !== 0) return;
       if (e.target.closest("a, button, input, .chat-glass, .chat-overlay, .floating-navbar")) return;
-      if (pressCatchesLight(e.clientX, e.clientY, e.pointerType !== "mouse")) return; // the wave shows instead
       spawnGlitch(e.clientX, e.clientY);
     });
   }
-
-
-  // Hero wave: catching the light (a press on its head, held or not) sends one solid swell of
-  // random characters rolling out from the catch, like a surface bulging up and spreading. The
-  // whole disc behind the front fills with characters; a raised crest at the front lifts them
-  // toward the viewer (larger, nudged up and outward) and the surface settles behind it.
-  // Characters flicker through new ones as it rolls. Colored by distance from the catch: it
-  // bursts white and cream and cools into lilac, purple and violet as it spreads and fades.
-  // Every character glows: the white and cream burst with a placeholder letter's light
-  // (glow-letter in styles/index.css), the purples with a softer violet light.
-  // IBM Plex Mono on a character grid. Drawn on its own full-resolution canvas, between the
-  // glitch and the light, only while a wave is running. Off during a chat, and under
-  // prefers-reduced-motion.
-  const waveCanvas = document.querySelector(".home-ripple");
-  if (waveCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const wctx = waveCanvas.getContext("2d");
-    const CELL = 16;            // px between characters on the grid
-    const FONT_PX = 13;
-    const WAVE_SPEED = 260;     // px/s the swell travels outward
-    const WAVE_LIFE = 1600;     // ms until a wave has faded out completely
-    const CREST_AT = 26;        // px behind the leading edge where the crest peaks
-    const CREST_WIDTH = 20;     // px, how broad the crest is (its Gaussian spread)
-    const SURFACE = 0.32;       // height of the settled surface behind the crest (crest = 1)
-    const SURFACE_DECAY = 160;  // px behind the front over which that surface fades out
-    const LIFT_PX = 7;          // how far the crest pushes characters outward
-    const RISE_PX = 9;          // how far it raises them (upward on screen, toward the viewer)
-    const LIFT_SCALE = 0.6;     // how much it enlarges them (+60% at the peak)
-    const CHAR_FLICKER = 70;    // ms each character holds before changing
-    const CHARS = "01<>/\\{}[]()#*+=-~:;!?%&$@ABCDEFGHJKLMNPRSTUVXYZ";
-    // By distance from the catch (px): white and cream at the burst, then the purples outward.
-    // Each shade's glow is a list of [blur in em, color], like a text-shadow: the white is a
-    // placeholder letter as it flashes in (glow-letter at 0-12%), the cream as it cools (45%).
-    const WAVE_SHADES = [
-      [40, "#ffffff", [[0.25, "#ffffff"], [0.625, "#ff9d52"], [1.125, "#d089ff"]]],
-      [95, "#ffd9a8", [[0.125, "rgba(255, 217, 168, 0.6)"], [0.5, "rgba(208, 137, 255, 0.7)"], [1, "rgba(106, 31, 208, 0.6)"]]],
-      [175, "#d089ff", [[0.5, "rgba(208, 137, 255, 0.7)"], [1, "rgba(106, 31, 208, 0.6)"]]],
-      [270, "#6a1fd0", [[0.5, "rgba(140, 70, 255, 0.8)"], [0.9, "rgba(106, 31, 208, 0.5)"]]],
-      [Infinity, "#5a2fd0", [[0.5, "rgba(120, 80, 255, 0.7)"], [0.9, "rgba(90, 47, 208, 0.45)"]]]
-    ];
-    const FONT = `400 ${FONT_PX}px "IBM Plex Mono", monospace`;
-
-    let waves = [];             // { x, y, t, seed } in CSS px relative to the canvas
-    let waveRaf = null;
-    let waveChat = false;
-    let wdpr = 1;
-
-    // The canvas is full resolution (the characters need to be crisp), about 20MB on a
-    // 1440x900 retina hero, so it only has pixels while a wave is playing: sized on a catch,
-    // emptied (0x0) once the last wave fades.
-    function sizeWave() {
-      wdpr = Math.min(window.devicePixelRatio || 1, 2);
-      const r = waveCanvas.getBoundingClientRect();
-      waveCanvas.width = Math.round(r.width * wdpr);
-      waveCanvas.height = Math.round(r.height * wdpr);
-    }
-    function emptyWave() {
-      waveCanvas.width = 0;
-      waveCanvas.height = 0;
-    }
-    emptyWave();
-    window.addEventListener("resize", () => {
-      if (waves.length) sizeWave();
-    });
-
-    document.addEventListener("herochatchange", (e) => {
-      waveChat = e.detail.active;
-    });
-
-    // Cheap repeatable hash, so a cell keeps its character for CHAR_FLICKER ms at a time
-    function hash(a, b, c) {
-      let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
-      h = (h ^ (h >>> 13)) * 1274126177;
-      return (h ^ (h >>> 16)) >>> 0;
-    }
-    function shadeAt(d) {
-      for (let i = 0; i < WAVE_SHADES.length - 1; i++) if (d < WAVE_SHADES[i][0]) return i;
-      return WAVE_SHADES.length - 1;
-    }
-
-    // A character's glow (its shadows alone, no character), baked once per character and shade
-    // at 1 px per CSS px and scaled up to draw: a blur doesn't need the resolution. Drawing
-    // canvas shadows for every character every frame would drop frames. Each shadow is cast
-    // from a character drawn off the sprite, so only the light lands on it.
-    const GLOW_SPRITES = new Map();
-    const GLOW_PASSES = 3;
-    function glowSprite(ch, shade) {
-      const key = ch + shade;
-      let g = GLOW_SPRITES.get(key);
-      if (g) return g;
-      const layers = WAVE_SHADES[shade][2];
-      const pad = Math.ceil(Math.max(...layers.map(([em]) => em)) * FONT_PX * 1.5);
-      const side = FONT_PX + pad * 2;
-      g = document.createElement("canvas");
-      g.width = g.height = side;
-      const gc = g.getContext("2d");
-      gc.font = FONT;
-      gc.textAlign = "center";
-      gc.textBaseline = "middle";
-      // Each shadow is cast GLOW_PASSES times: a single one from a character this small is
-      // barely there
-      for (const [em, color] of layers) {
-        gc.shadowColor = color;
-        gc.shadowBlur = em * FONT_PX;
-        gc.shadowOffsetX = side * 2;
-        for (let i = 0; i < GLOW_PASSES; i++) gc.fillText(ch, side / 2 - side * 2, side / 2);
-      }
-      GLOW_SPRITES.set(key, g);
-      return g;
-    }
-    if (document.fonts && document.fonts.load) {
-      document.fonts.load(FONT).then(() => GLOW_SPRITES.clear()); // drop any baked in a fallback font
-    }
-
-    function drawWaves(now) {
-      wctx.setTransform(1, 0, 0, 1, 0, 0);
-      wctx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
-      wctx.font = FONT;
-      wctx.textAlign = "center";
-      wctx.textBaseline = "middle";
-
-      waves = waves.filter((w) => now - w.t < WAVE_LIFE);
-      // Characters are gathered first, then drawn in two passes: every glow, then every
-      // character over them, so a neighbor's glow doesn't tint a character
-      const marks = [];
-      for (const w of waves) {
-        const age = Math.max(0, now - w.t);
-        const front = (age / 1000) * WAVE_SPEED; // the leading edge's radius
-        const fade = Math.pow(1 - age / WAVE_LIFE, 1.3);
-        const reach = front + LIFT_PX;
-        const c0 = Math.floor((w.x - reach) / CELL), c1 = Math.ceil((w.x + reach) / CELL);
-        const r0 = Math.floor((w.y - reach) / CELL), r1 = Math.ceil((w.y + reach) / CELL);
-        const tick = Math.floor(now / CHAR_FLICKER);
-        for (let row = r0; row <= r1; row++) {
-          for (let col = c0; col <= c1; col++) {
-            const cx = col * CELL + CELL / 2;
-            const cy = row * CELL + CELL / 2;
-            const dx = cx - w.x, dy = cy - w.y;
-            const d = Math.hypot(dx, dy);
-            const behind = front - d; // 0 at the leading edge, growing toward the center
-            if (behind <= 0) continue;
-            // Height of the surface here: the crest (a Gaussian bump just behind the leading
-            // edge, eased in at the edge) over a lower settled surface that fades behind it
-            const crest = Math.exp(-Math.pow((behind - CREST_AT) / CREST_WIDTH, 2));
-            const surface = SURFACE * Math.exp(-behind / SURFACE_DECAY) * Math.min(1, behind / CREST_AT);
-            const lift = Math.max(crest, surface) * Math.min(1, behind / 8);
-            if (lift < 0.05) continue;
-            const alpha = Math.min(1, 0.25 + lift) * fade;
-            if (alpha < 0.03) continue; // too faint to show
-            const h = hash(col, row, tick + w.seed);
-            if (h % 7 === 0) continue; // a few gaps keep the surface from reading as a solid block
-            const push = d > 0 ? (lift * LIFT_PX) / d : 0;
-            // Sizes are rounded to 5 steps and positions to device pixels, so the browser can
-            // reuse rendered glyphs instead of rasterizing every character at a new size each
-            // frame (which dropped frames)
-            const size = 1 + (Math.round(lift * 4) / 4) * LIFT_SCALE;
-            marks.push({
-              x: Math.round(wdpr * (cx + dx * push)), y: Math.round(wdpr * (cy + dy * push - lift * RISE_PX)),
-              size, alpha, shade: shadeAt(d), ch: CHARS[(h >>> 7) % CHARS.length]
-            });
-          }
-        }
-      }
-      for (const m of marks) {
-        const g = glowSprite(m.ch, m.shade);
-        const side = g.width * wdpr * m.size;
-        wctx.globalAlpha = m.alpha;
-        wctx.drawImage(g, m.x - side / 2, m.y - side / 2, side, side);
-      }
-      for (const m of marks) {
-        wctx.setTransform(wdpr * m.size, 0, 0, wdpr * m.size, m.x, m.y);
-        wctx.globalAlpha = m.alpha;
-        wctx.fillStyle = WAVE_SHADES[m.shade][1];
-        wctx.fillText(m.ch, 0, 0);
-      }
-      wctx.setTransform(1, 0, 0, 1, 0, 0);
-      wctx.globalAlpha = 1;
-
-      if (waves.length) {
-        waveRaf = requestAnimationFrame(drawWaves);
-      } else {
-        waveRaf = null;
-        emptyWave();
-      }
-    }
-
-    document.addEventListener("herocatch", (e) => {
-      if (waveChat) return;
-      if (!waveCanvas.width) sizeWave();
-      const r = waveCanvas.getBoundingClientRect();
-      waves.push({ x: e.detail.x - r.left, y: e.detail.y - r.top, t: performance.now(), seed: (Math.random() * 1e6) | 0 });
-      if (waveRaf === null) waveRaf = requestAnimationFrame(drawWaves);
-    });
-  }
-
 
 });

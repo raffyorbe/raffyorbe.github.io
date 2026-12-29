@@ -17,63 +17,49 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
 
   <!-- Font Styles -->
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..600&display=swap" rel="stylesheet" />
 
   <!-- Custom Styles. The ?v= stamp (also on scripts/index.js below) makes browsers fetch fresh
        files after a deploy instead of a cached copy (GitHub Pages caches for 10 minutes). Bump
        both stamps whenever the CSS or JS changes. -->
-  <link rel="stylesheet" href="styles/index.css?v=2026-10-23r" />
+  <link rel="stylesheet" href="styles/index.css?v=2026-12-28u" />
 </head>
 
-<header>
-  <!-- Nav Bar -->
-  <div class="home-border-wrapper">
-    <nav class="floating-navbar d-flex justify-content-between">
-      <a class="nav-link link" href="#home">✺ Home</a>
-      <a class="nav-link link" href="#profile" data-targets="profile,mission">✳︎ Skills</a>
-      <a class="nav-link link" href="#projects" data-targets="projects,companies">❖ Projects</a>
-      <a class="nav-link link" href="#contact" data-targets="contact,notes">✤ Contact</a>
-    </nav>
-  </div>
-</header>
-
 <body>
+  <header>
+    <!-- Nav Bar -->
+    <div class="home-border-wrapper">
+      <nav class="floating-navbar d-flex justify-content-between">
+        <a class="nav-link link" href="#home">✺ Home</a>
+        <a class="nav-link link" href="#profile" data-targets="profile,mission">✳︎ Skills</a>
+        <a class="nav-link link" href="#projects" data-targets="projects,companies">❖ Projects</a>
+        <a class="nav-link link" href="#contact" data-targets="contact,notes">✤ Contact</a>
+      </nav>
+    </div>
+  </header>
+
   <!-- Home Section -->
   <section class="section" id="home">
 
     <div class="home-cell">
-      <!-- The hero light: drifts, and can be caught and drawn with. Drawn by scripts/index.js -->
-      <canvas class="home-glow" aria-hidden="true"></canvas>
+      <!-- Northern lights, different on every visit. Drawn by scripts/index.js -->
+      <canvas class="home-aurora" aria-hidden="true"></canvas>
       <!-- Glitched pixel art from a click or tap on the hero. Drawn by scripts/index.js.
            Disabled for now: without this canvas the hero glitch doesn't run. Uncomment to bring it back.
       <canvas class="home-glitch" aria-hidden="true"></canvas> -->
-      <!-- Wave of characters from catching the light. Drawn by scripts/index.js -->
-      <canvas class="home-ripple" aria-hidden="true"></canvas>
       <!-- <video autoplay muted loop playsinline preload="auto" class="home-video">
         <source src="images/heroclip.mp4" type="video/mp4">
       </video> -->
       <div class="home-overlay">
 
         <div class="row justify-content-center">
-          <div class="col">
+          <!-- The name, subheading and chat bar are centered as one group; the starter prompts hang
+               below it without shifting it -->
+          <div class="col hero-group">
             <h1 class="mb-1" id="chat">Raffy Orbe</h1>
             <p class="mb-4 mobile-p">IT Systems, Operations, & Automation</p>
             <!-- Input layer -->
             <div class="container chat-glass">
-                  <!-- Pixel T-rex standing on the bar above the send button. Its legs run while it
-                       panics at a caught hero light (see .chat-dino and the hero T-rex in
-                       scripts/index.js). -->
-                  <svg class="chat-dino" viewBox="0 0 20 20" aria-hidden="true">
-                    <g class="chat-dino-sprite">
-                      <g class="chat-dino-body">
-                        <path d="M10 0h8v1h-8zM9 1h10v1h-10zM9 2h2v1h-2zM12 2h7v1h-7zM9 3h10v1h-10zM9 4h10v1h-10zM9 5h5v1h-5zM9 6h8v1h-8zM0 7h1v1h-1zM8 7h5v1h-5zM0 8h1v1h-1zM7 8h6v1h-6zM0 9h2v1h-2zM6 9h8v1h-8zM0 10h3v1h-3zM5 10h9v1h-9zM15 10h2v1h-2zM0 11h13v1h-13zM16 11h1v1h-1zM1 12h12v1h-12zM2 13h11v1h-11zM3 14h9v1h-9zM4 15h7v1h-7z" />
-                        <rect class="chat-dino-lid" x="11" y="2" width="1" height="1" />
-                      </g>
-                      <path class="chat-dino-legs" d="M5 16h3v1h-3zM9 16h2v1h-2zM5 17h2v1h-2zM10 17h1v1h-1zM5 18h1v1h-1zM10 18h1v1h-1zM5 19h2v1h-2zM10 19h2v1h-2z" />
-                      <path class="chat-dino-run-a" d="M5 16h3v1h-3zM9 16h2v1h-2zM5 17h1v1h-1zM10 17h2v1h-2zM5 18h1v1h-1zM5 19h2v1h-2z" />
-                      <path class="chat-dino-run-b" d="M5 16h3v1h-3zM9 16h2v1h-2zM6 17h2v1h-2zM10 17h1v1h-1zM10 18h1v1h-1zM10 19h2v1h-2z" />
-                    </g>
-                  </svg>
                   <div class="home-chat-border-wrapper">
                     <!-- Intro glow: the chat bubble's glow, played once behind the input (see .chat-bar-glow) -->
                     <div class="chat-glow chat-bar-glow" aria-hidden="true"><div class="chat-glow-clip"><div class="chat-glow-spin"><div class="chat-glow-arc"></div><div class="chat-glow-color"></div></div></div></div>
@@ -100,7 +86,12 @@
             <!-- Overlay container for AI reply bubble -->
             <div id="chat-overlay-container"></div>
 
-            <p class="disclaimer" style="color: #ffffff;">AI Raffy can make mistakes. Check info with human Raffy.</p>
+            <!-- Starter prompts: each puts its text in the chat bar and sends it (scripts/index.js) -->
+            <div class="starter-prompts" role="group" aria-label="Suggested questions">
+              <button type="button" class="chat-action starter-prompt">Tell me about yourself</button>
+              <button type="button" class="chat-action starter-prompt">What have you automated?</button>
+              <button type="button" class="chat-action starter-prompt">What's your work's impact?</button>
+            </div>
           </div>
         </div>
         
@@ -128,8 +119,7 @@
       <div class="row g-4">
         <div class="col-md-6 col-lg-3">
           <h2 class="section-label mb-5">Skills</h2>
-          <!-- <p class="subtitle">With end-to-end impact and real results won, a jack of all trades beats a master of one. -->
-          </p>
+          <!-- <p class="subtitle">With end-to-end impact and real results won, a jack of all trades beats a master of one.</p> -->
           <div class="link-centered">
             <!-- Opens the skills profile modal (#skills-dialog) -->
             <!-- Info icon (Feather "info"), not the other links' outbound arrow: it opens a modal in place -->
@@ -191,7 +181,7 @@
       <hr style="color: #ffffff;">
       <div class="row g-4 mt-2 mb-5">
         <div class="mission-title col-md-6">
-          <h1>Essential is <br>the human potential</span></h1>
+          <h1>Essential is <br>the human potential</h1>
         </div>
         <div class="mission-statement col-md-6">
           <h3>To empower people and organizations through products and experiences that expand the human potential</h3>
@@ -338,22 +328,22 @@
       <div class="row justify-content-center align-items-center gy-5">
         <div class="col-12 col-md-3">
           <a href="https://www.nokia.com" target="_blank" rel="noopener noreferrer">
-            <img src="images/Nokia-Logo-New_white.png" alt="Logo 1" class="img-fluid logo-img">
+            <img src="images/Nokia-Logo-New_white.png" alt="Nokia" class="img-fluid logo-img">
           </a>
         </div>
         <div class="col-12 col-md-3">
           <a href="https://www.ibm.com" target="_blank" rel="noopener noreferrer">
-            <img src="images/ibm-logo_white.png" alt="Logo 2" class="img-fluid logo-img-s">
+            <img src="images/ibm-logo_white.png" alt="IBM" class="img-fluid logo-img-s">
           </a>
         </div>
         <div class="col-12 col-md-3">
           <a href="https://www.globe.com.ph" target="_blank" rel="noopener noreferrer">
-            <img src="images/Globe_Telecom_logo_white.png" alt="Logo 3" class="img-fluid logo-img">
+            <img src="images/Globe_Telecom_logo_white.png" alt="Globe Telecom" class="img-fluid logo-img">
           </a>
         </div>
         <div class="col-12 col-md-3">
           <a href="https://www.nyu.edu" target="_blank" rel="noopener noreferrer">
-            <img src="images/Nyu_short_white_transparent.png" alt="Logo 4" class="img-fluid logo-img">
+            <img src="images/Nyu_short_white_transparent.png" alt="NYU" class="img-fluid logo-img">
           </a>
         </div>
       </div>
@@ -422,40 +412,41 @@
             <li class="current"><strong>M-shaped</strong><span>Several depths joined by bridges</span></li>
           </ul>
 
-          <!-- The M: three depths (pillars) joined by two bridges -->
+          <!-- The M: three depths (pillars) joined by two bridges, the same trio as the Skills
+               section. The outer pillars are the deepest; each list runs strongest first. -->
           <div class="m-shape">
             <div class="m-bridge m-bridge-left" aria-hidden="true"></div>
             <div class="m-bridge m-bridge-right" aria-hidden="true"></div>
             <div class="m-pillar m-pillar-left">
-              <h3>Product</h3>
+              <h3>Systems</h3>
               <ul>
-                <li>Design</li>
-                <li>User Research</li>
-                <li>Funnels</li>
-                <li>Experimentation</li>
-                <li>Prototyping</li>
+                <li>Administration</li>
+                <li>Access Control</li>
+                <li>Databases</li>
+                <li>Data Integrity</li>
+                <li>Consolidation</li>
               </ul>
             </div>
             <div class="m-pillar m-pillar-center">
-              <h3>Data &amp; Governance</h3>
+              <h3>Operations</h3>
               <ul>
-                <li>Data Pipelines</li>
-                <li>Data Integrity</li>
-                <li>Analytics</li>
+                <li>Troubleshooting</li>
                 <li>Documentation</li>
+                <li>Training</li>
+                <li>Support</li>
               </ul>
             </div>
             <div class="m-pillar m-pillar-right">
-              <h3>Systems</h3>
+              <h3>Automation</h3>
               <ul>
-                <li>Automation</li>
+                <li>Workflows</li>
                 <li>AI Integration</li>
-                <li>Optimization</li>
-                <li>Consolidation</li>
-                <li>Design Systems</li>
+                <li>ETL Pipelines</li>
+                <li>APIs</li>
+                <li>Scripting</li>
               </ul>
             </div>
-            <p class="m-bridge-label">Strategy and Stakeholders + Hands&#8209;on implementation as bridges</p>
+            <p class="m-bridge-label">User Experience, Product Strategy, and Stakeholder Management as bridges</p>
           </div>
         </div>
 
@@ -466,8 +457,7 @@
 
 
   <!-- JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="scripts/index.js?v=2026-10-23p"></script>
+  <script src="scripts/index.js?v=2026-12-28u"></script>
 </body>
 
 </html>

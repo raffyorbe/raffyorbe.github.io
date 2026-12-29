@@ -165,12 +165,9 @@ body {
   height: calc(100dvh + env(safe-area-inset-top) + env(safe-area-inset-bottom)); 
 }
 
-/* Cursor light trail canvas, and the click/tap pixel-art glitch drawn over it: both under
-   .home-overlay (z-index 20), so they light the background only. The trail draws additively
-   on black, so it needs no blend mode. */
-/* The hero is a play area (the light, the glitch), not text to select: presses, drags and
-   long presses there don't highlight anything or open the callout. The chat input and the
-   reply bubble stay selectable, so typing works and a reply can still be copied. */
+/* The hero's background isn't text to select: long presses there don't highlight anything or
+   open the callout. The chat input and the reply bubble stay selectable, so typing works and a
+   reply can still be copied. */
 .home-cell {
   user-select: none;
   -webkit-user-select: none;
@@ -184,26 +181,9 @@ body {
   -webkit-touch-callout: default;
 }
 
-/* Grabbing the hero light with a mouse (scripts/index.js): a grab cursor over its head, and a
-   grabbing cursor everywhere (no text selection) while it's held */
-.home-cell.hero-grabbable {
-  cursor: grab;
-}
-
-html.hero-grabbing,
-html.hero-grabbing * {
-  cursor: grabbing !important;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-/* The hero's play area, bottom to top: the pixel-art glitch, the character wave from catching
-   the light, then the light itself. All three sit under .home-overlay (z-index 20), so the
-   content (nav, text, chat bar, buttons) stays above everything. The light is screen-blended,
-   so it brightens the effects under it instead of covering them; over the black hero it looks
-   the same as before. */
-.home-glow,
-.home-ripple,
+/* The hero's background, bottom to top: the aurora, then the pixel-art glitch. Both sit under
+   .home-overlay (z-index 20), so the content (nav, text, chat bar, buttons) stays above. */
+.home-aurora,
 .home-glitch {
   position: absolute;
   inset: 0;
@@ -214,13 +194,22 @@ html.hero-grabbing * {
   display: block;
 }
 
-.home-ripple {
+.home-glitch {
   z-index: 1;
 }
 
-.home-glow {
-  z-index: 2;
-  mix-blend-mode: screen;
+/* scripts/index.js adds .is-lit with the first frame */
+.home-aurora {
+  /* Smooths away the faint checker the shader's stepping leaves. The canvas is slightly larger
+     than the hero so the blur's faded edges fall outside it. */
+  filter: blur(4px);
+  transform: scale(1.03);
+  opacity: 0;
+  transition: opacity 2.5s ease;
+}
+
+.home-aurora.is-lit {
+  opacity: 1;
 }
 
 .home-video {
@@ -235,8 +224,8 @@ html.hero-grabbing * {
 
 .home-overlay {
   /* background-color: rgba(15, 98, 254, 0.1); */
-  /* Fades the bottom of the hero into the black of the next section. It sits over the light
-     trail, so the trail dims toward the bottom too. */
+  /* Fades the bottom of the hero into the black of the next section. It sits over the
+     aurora, so the aurora dims toward the bottom too. */
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.1) 60%, rgba(0, 0, 0, 1) 100%);
   /* padding: 16px 16px; */
   position: absolute;
@@ -258,7 +247,7 @@ html.hero-grabbing * {
    blurred glow.
 
    It sits above the hero's memoji, headline and subheadline, which get frosted. Only the
-   chat bar, chat bubble, AI disclaimer and scroll arrow are lifted above it (z-index 2,
+   chat bar, chat bubble, starter prompts and scroll arrow are lifted above it (z-index 2,
    see below). The floating navbar is outside #home, so it stays above everything.
 
    Fades by transitioning the background alpha and the blur radius themselves instead of
@@ -285,10 +274,14 @@ html.hero-grabbing * {
   backdrop-filter: blur(16px);
 }
 
-/* Chat bar (its wrapper holds the chat bubble) and AI disclaimer stay above the frosted layer */
-.home-overlay .chat-glass,
-.home-overlay .disclaimer {
+/* Chat bar (its wrapper holds the chat bubble) and starter prompts stay above the frosted layer
+   (the prompts are already positioned, so they only need the z-index) */
+.home-overlay .chat-glass {
   position: relative;
+  z-index: 2;
+}
+
+.home-overlay .starter-prompts {
   z-index: 2;
 }
 
@@ -378,97 +371,6 @@ html.hero-grabbing * {
     linear-gradient(#000 0 0);
   -webkit-mask-composite: source-in, xor;
   pointer-events: none;
-}
-
-/* Pixel T-rex standing on the bar's top edge, centered over the send button (the button's
-   center sits 35px in from .chat-glass's right edge). Faces left, toward the typed text.
-   It breathes (the body dips 1px over its legs), blinks now and then, and fades out while a
-   chat bubble is showing. (Moving it left onto the bar's flat top was tried and dropped.) */
-.chat-dino {
-  position: absolute;
-  bottom: 100%;
-  right: 15px;
-  width: 40px;
-  height: 40px;
-  z-index: 1;
-  fill: #b465fc;
-  shape-rendering: crispEdges;
-  transform: scaleX(-1);
-  filter: drop-shadow(0 0 4px rgba(208, 137, 255, 0.45));
-  pointer-events: none;
-  transition: opacity 0.35s ease; /* same timing as the frosted layer */
-}
-
-.home-overlay.chat-active .chat-dino {
-  opacity: 0;
-}
-
-/* Panicking (scripts/index.js sets it while a caught hero light is dragged close): it turns
-   its back on the light (faces-right) and runs in place, hopping. Watching the light pass
-   (turning toward it, looking up) was tried and dropped. */
-.chat-dino.faces-right {
-  transform: none;
-}
-
-.chat-dino-run-a,
-.chat-dino-run-b,
-.chat-dino.is-panicking .chat-dino-legs {
-  display: none;
-}
-
-.chat-dino.is-panicking .chat-dino-run-a,
-.chat-dino.is-panicking .chat-dino-run-b {
-  display: inline;
-  animation: chat-dino-run 0.16s steps(1, end) infinite;
-}
-
-.chat-dino.is-panicking .chat-dino-run-b {
-  animation-delay: -0.08s;
-}
-
-.chat-dino.is-panicking .chat-dino-body {
-  animation: none;
-}
-
-.chat-dino.is-panicking .chat-dino-sprite {
-  animation: chat-dino-hop 0.16s steps(1, end) infinite;
-}
-
-@keyframes chat-dino-run {
-  0% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-@keyframes chat-dino-hop {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-1px); }
-}
-
-.chat-dino-body {
-  animation: chat-dino-breathe 1.2s steps(1, end) infinite;
-}
-
-.chat-dino-lid {
-  opacity: 0;
-  animation: chat-dino-blink 4s steps(1, end) infinite;
-}
-
-@keyframes chat-dino-breathe {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(1px); }
-}
-
-@keyframes chat-dino-blink {
-  0% { opacity: 0; }
-  92% { opacity: 1; }
-  96% { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chat-dino-body,
-  .chat-dino-lid {
-    animation: none;
-  }
 }
 
 @keyframes glow {
@@ -717,6 +619,42 @@ color: #ffffff;
   color: #ffffff;
 }
 
+.hero-group {
+  position: relative;
+}
+
+/* Starter prompts under the chat bar. The buttons are the reply bubble's (.chat-action). Out of
+   the flow, so the name and chat bar stay vertically centered however many rows they take. */
+.starter-prompts {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.starter-prompt {
+  white-space: nowrap;
+}
+
+/* While a reply loads */
+.starter-prompt:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* One per row where all three don't fit side by side */
+@media (width < 660px) {
+  .starter-prompts {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
 .disclaimer {
   font-size: 12px;
   text-align: center;
@@ -881,16 +819,16 @@ color: #ffffff;
 }
 
 /* Glows like a placeholder letter at its brightest (glow-letter): a white core with the chat
-   glow's orange and purple light around it, in em so it scales with the icon (narrower than
+   glow's green and violet light around it, in em so it scales with the icon (narrower than
    the letters' 0.25 / 0.625 / 1.125em, which at 64px spread too far). The glow breathes:
-   it swells and its warm orange gives way to purple and the deep violet, then settles back.
+   it swells and its violet gives way to green, then settles back.
    Each icon is offset in the cycle so the three don't pulse in unison. */
 .skill-icon {
   display: block;
   font-size: 64px;
   line-height: 1;
   margin-bottom: 32px;
-  text-shadow: 0 0 0.1em #ffffff, 0 0 0.3em #ff9d52, 0 0 0.6em #d089ff;
+  text-shadow: 0 0 0.1em #ffffff, 0 0 0.3em #7a35e8, 0 0 0.6em #2be38f;
   animation: skill-icon-glow 4s ease-in-out infinite;
 }
 
@@ -904,10 +842,10 @@ color: #ffffff;
 
 @keyframes skill-icon-glow {
   0%, 100% {
-    text-shadow: 0 0 0.1em #ffffff, 0 0 0.3em #ff9d52, 0 0 0.6em #d089ff;
+    text-shadow: 0 0 0.1em #ffffff, 0 0 0.3em #7a35e8, 0 0 0.6em #2be38f;
   }
   50% {
-    text-shadow: 0 0 0.14em #ffffff, 0 0 0.4em #d089ff, 0 0 0.8em #6a1fd0;
+    text-shadow: 0 0 0.14em #ffffff, 0 0 0.4em #2be38f, 0 0 0.8em #12a86b;
   }
 }
 
@@ -1344,9 +1282,11 @@ color: #ffffff;
    The spin speed eases from fast to slow in scripts/index.js (settleGlow) via the
    animation's playbackRate, which unlike changing animation-duration doesn't snap the
    glow to a different angle.
-   Palette: purple #6a1fd0, violet #5a2fd0 and lilac #d089ff around the orange, cream and
-   white, the light streak's original colors (July 2026). They replaced blues sampled from
-   the old hero image (#60bae4, #409bd0, #bfe3ff). The purples are much darker than the blues
+   Palette: the hero aurora's. Green leads, as it does in the sky: deep green #12a86b and
+   #17b877 and light green #6ff0b4 around violet #7a35e8, lilac #d089ff and white. White sits
+   between lilac and light green: with green on both sides it looked like a gap. (Before the aurora the green and mint were orange #ff9d52
+   and cream #ffd9a8, and before that the purples were blues sampled from the old hero image:
+   #60bae4, #409bd0, #bfe3ff.) The purples are much darker than the blues
    were, so the glow's seams (where its colors meet near the box's edge) show more, most on
    one-line replies: kept as a sunburst look. Tried and dropped: brighter violets sampled from
    the contact card's image (#9b3ef7, #b465fc, #da9efc), purples matched to the blues'
@@ -1362,26 +1302,26 @@ color: #ffffff;
   background: conic-gradient(
     rgba(0, 0, 0, 0) 0%,
     rgba(0, 0, 0, 0) 20%,
-    #6a1fd0 30%,
-    #ff9d52 43%,
-    #ffd9a8 56%,
+    #12a86b 30%,
+    #7a35e8 43%,
+    #d089ff 56%,
     #ffffff 69%,
-    #d089ff 82%,
-    #5a2fd0 92%,
+    #6ff0b4 82%,
+    #17b877 92%,
     rgba(0, 0, 0, 0) 100%
   );
 }
 
 .chat-glow-color {
   background: conic-gradient(
-    #6a1fd0 0%,
-    #6a1fd0 30%,
-    #ff9d52 43%,
-    #ffd9a8 56%,
+    #12a86b 0%,
+    #12a86b 30%,
+    #7a35e8 43%,
+    #d089ff 56%,
     #ffffff 69%,
-    #d089ff 82%,
-    #5a2fd0 92%,
-    #6a1fd0 100%
+    #6ff0b4 82%,
+    #17b877 92%,
+    #12a86b 100%
   );
   transition: opacity 0.9s ease;
 }
@@ -1638,6 +1578,14 @@ color: #ffffff;
   outline-offset: 2px;
 }
 
+/* The AI disclaimer, at the bottom of each reply */
+.chat-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.7);
+}
+
 /* Close button inside bubble and the talent model: a 24px circle with the reply action
    buttons' fill (.chat-action), a shade lighter than the glass, no border */
 .chat-close {
@@ -1662,7 +1610,7 @@ color: #ffffff;
   background-color: rgba(255, 255, 255, 0.16);
 }
 
-/* In the bubble's top-right corner, centered on the ✦ Raffy Orbe header and as far in from the
+/* In the bubble's top-right corner, centered on the ✦ AI Raffy header and as far in from the
    right as from the top, so it sits evenly in the rounded corner like the talent model's ×
    and the text below runs the bubble's full width. --chat-close-center is the header's
    middle: the bubble's 16px padding plus half the ✦ (Bootstrap's h3 size). (It sat beside
@@ -1717,23 +1665,23 @@ color: #ffffff;
 }
 
 /* Each blink glows like a placeholder letter typing in (glow-letter below): white-hot with the
-   chat glow's orange and purple light at its peak, cooling through peach as it dims. Light in
+   chat glow's green and violet light at its peak, cooling through mint as it dims. Light in
    px to match the letters' em values at 16px (and the input cursor's). The peak stays at 40%. */
 @keyframes blink {
   0%, 80%, 100% {
     opacity: 0.3;
     background-color: #ffffff;
-    box-shadow: 0 0 4px rgba(255, 217, 168, 0), 0 0 8px rgba(208, 137, 255, 0), 0 0 16px rgba(106, 31, 208, 0);
+    box-shadow: 0 0 4px rgba(184, 255, 220, 0), 0 0 8px rgba(43, 227, 143, 0), 0 0 16px rgba(18, 168, 107, 0);
   }
   40% {
     opacity: 1;
     background-color: #ffffff;
-    box-shadow: 0 0 4px #ffffff, 0 0 10px #ff9d52, 0 0 18px #d089ff;
+    box-shadow: 0 0 4px #ffffff, 0 0 10px #7a35e8, 0 0 18px #2be38f;
   }
   60% {
     opacity: 0.65;
-    background-color: #ffd9a8;
-    box-shadow: 0 0 2px rgba(255, 217, 168, 0.6), 0 0 8px rgba(208, 137, 255, 0.7), 0 0 16px rgba(106, 31, 208, 0.6);
+    background-color: #b8ffdc;
+    box-shadow: 0 0 2px rgba(184, 255, 220, 0.6), 0 0 8px rgba(43, 227, 143, 0.7), 0 0 16px rgba(18, 168, 107, 0.6);
   }
 }
 
@@ -1753,10 +1701,10 @@ color: #ffffff;
 }
 
 /* Focused: a 1px white ring with a glow like the input cursor's (white, then the chat glow's
-   orange and purple light around it), softer than the cursor's own values: along the whole
+   green and violet light around it), softer than the cursor's own values: along the whole
    ring they add up to far more light than on a 2px bar */
 .floating-chatbar:focus-within {
-  box-shadow: 0 0 0 1px #ffffff, 0 0 4px rgba(255, 255, 255, 0.75), 0 0 9px rgba(255, 157, 82, 0.6), 0 0 16px rgba(208, 137, 255, 0.55);
+  box-shadow: 0 0 0 1px #ffffff, 0 0 4px rgba(255, 255, 255, 0.75), 0 0 9px rgba(122, 53, 232, 0.6), 0 0 16px rgba(43, 227, 143, 0.55);
 }
 
 #user-input {
@@ -1794,8 +1742,8 @@ color: #ffffff;
 }
 
 /* Letters that type out (the rotating placeholder, one span per letter, delays set in
-   scripts/index.js). Each letter bursts in white-hot with the chat glow's orange
-   and purple light around it, then cools through peach to its resting color (--letter-rest)
+   scripts/index.js). Each letter bursts in white-hot with the chat glow's green
+   and violet light around it, then cools through mint to its resting color (--letter-rest)
    as its light fades. The light is sized in em, so it scales with the text. */
 .placeholder span {
   --letter-rest: #a8a8a8;
@@ -1806,26 +1754,26 @@ color: #ffffff;
   0% {
     opacity: 0;
     color: #ffffff;
-    text-shadow: 0 0 0.25em #ffffff, 0 0 0.625em #ff9d52, 0 0 1.125em #d089ff;
+    text-shadow: 0 0 0.25em #ffffff, 0 0 0.625em #7a35e8, 0 0 1.125em #2be38f;
   }
   12% {
     opacity: 1;
     color: #ffffff;
-    text-shadow: 0 0 0.25em #ffffff, 0 0 0.625em #ff9d52, 0 0 1.125em #d089ff;
+    text-shadow: 0 0 0.25em #ffffff, 0 0 0.625em #7a35e8, 0 0 1.125em #2be38f;
   }
   45% {
-    color: #ffd9a8;
-    text-shadow: 0 0 0.125em rgba(255, 217, 168, 0.6), 0 0 0.5em rgba(208, 137, 255, 0.7), 0 0 1em rgba(106, 31, 208, 0.6);
+    color: #b8ffdc;
+    text-shadow: 0 0 0.125em rgba(184, 255, 220, 0.6), 0 0 0.5em rgba(43, 227, 143, 0.7), 0 0 1em rgba(18, 168, 107, 0.6);
   }
   100% {
     opacity: 1;
     color: var(--letter-rest);
-    text-shadow: 0 0 0.125em rgba(255, 217, 168, 0), 0 0 0.5em rgba(208, 137, 255, 0), 0 0 1em rgba(106, 31, 208, 0);
+    text-shadow: 0 0 0.125em rgba(184, 255, 220, 0), 0 0 0.5em rgba(43, 227, 143, 0), 0 0 1em rgba(18, 168, 107, 0);
   }
 }
 
 /* The input's cursor (scripts/index.js hides the native caret and places this one): a thin
-   bar that glows like a placeholder letter at its brightest, white with orange and purple
+   bar that glows like a placeholder letter at its brightest, white with green and violet
    light. Steady while it moves, blinking after a pause. */
 #user-input.custom-caret {
   caret-color: transparent;
@@ -1840,7 +1788,7 @@ color: #ffffff;
   font-size: 1rem;
   border-radius: 1px;
   background: #ffffff;
-  box-shadow: 0 0 4px #ffffff, 0 0 10px #ff9d52, 0 0 18px #d089ff;
+  box-shadow: 0 0 4px #ffffff, 0 0 10px #7a35e8, 0 0 18px #2be38f;
   pointer-events: none;
   opacity: 0;
 }
@@ -1925,7 +1873,7 @@ color: #ffffff;
 }
 
 /* The full color ring shows from the first frame: the reply bubble's
-   settled ring (blue, orange, cream, white, light blue, deep blue, all the way around).
+   settled ring (green, violet, lilac, white, light green, all the way around).
    Unlike a reply, it skips the arc's transparent gap filling in: on the black hero the gap
    was pure black, and sweeping past at the intro's fast starting spin it read as a stutter. */
 .chat-bar-glow .chat-glow-color,
@@ -2309,7 +2257,7 @@ html.skills-open {
 }
 
 /* Each bridge fills its gap column and slopes from high on the outer pillar to low on the
-   center one. Filled with the chat glow's colors, purple at the outer pillars to orange at
+   center one. Filled with the chat glow's colors, green at the outer pillars to violet at
    the center one (they were a flat white 0.16). */
 .m-bridge {
   grid-row: 1 / 3;
@@ -2317,13 +2265,13 @@ html.skills-open {
 
 .m-bridge-left {
   grid-column: 2;
-  background: linear-gradient(to right, rgba(208, 137, 255, 0.4), rgba(255, 157, 82, 0.4));
+  background: linear-gradient(to right, rgba(43, 227, 143, 0.4), rgba(122, 53, 232, 0.5));
   clip-path: polygon(0 4%, 100% 50%, 100% 92%, 0 44%);
 }
 
 .m-bridge-right {
   grid-column: 4;
-  background: linear-gradient(to left, rgba(208, 137, 255, 0.4), rgba(255, 157, 82, 0.4));
+  background: linear-gradient(to left, rgba(43, 227, 143, 0.4), rgba(122, 53, 232, 0.5));
   clip-path: polygon(0 50%, 100% 4%, 100% 44%, 0 92%);
 }
 
@@ -2472,8 +2420,9 @@ html.skills-open {
     width: 94vw;
   }
 
+  /* Clear of Safari's toolbar below and the stacked starter prompts above (it was 120px) */
   .hero-stats {
-    bottom: 120px;
+    bottom: 88px;
   }
 
   #chat{
@@ -2536,11 +2485,6 @@ html.skills-open {
 
   #send-btn {
     padding: 0.2rem 0.45rem;
-  }
-
-  /* Re-centered over the smaller send button */
-  .chat-dino {
-    right: 11px;
   }
 
   .typing .dot {
@@ -2696,11 +2640,24 @@ html.skills-open {
 
 }
 
+/* Short phones: the stacked starter prompts reach the scroll arrow's spot, so it steps aside */
+@media (width < 576px) and (height < 700px) {
+  .hero-stats {
+    display: none;
+  }
+}
+
 @media (height <= 500px) {
    
   .home-cell {
     height: auto;
     min-height: 160vh;
+  }
+
+  /* The hero is taller than the screen here (160vh): center the name and chat bar in the part
+     that shows first, a little low to clear the navbar */
+  .home-overlay {
+    padding-bottom: 52vh;
   }
 
   #chat{
