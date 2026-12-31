@@ -3,15 +3,18 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <meta name="theme-color" content="#ffffff">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000">
   <meta property="og:image" content="https://raffyorbe.com/images/memojibadge.png" />
   <meta property="og:title" content="Raffy Orbe" />
   <meta property="og:description" content="IT Systems, Operations, & Automation" />
 
+  <meta name="description" content="IT Systems, Operations, & Automation" />
   <title>Raffy Orbe – IT Systems, Operations, & Automation</title>
 
-  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="icon" type="image/png" sizes="96x96" href="images/raffyorbe-icon-blue-96.png" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="images/raffyorbe-icon-blue.svg" />
+  <link rel="apple-touch-icon" href="images/raffyorbe-icon-blue-180.png" />
 
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
@@ -19,31 +22,126 @@
   <!-- Font Styles -->
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..600&display=swap" rel="stylesheet" />
 
+  <!-- Carbon's 2x grid (the layout). Bootstrap above is only here for its resets, buttons and
+       spacing classes now, until those are replaced too -->
+  <link href="styles/vendor/carbon-grid.css?v=2027-01-02t" rel="stylesheet" />
+
   <!-- Custom Styles. The ?v= stamp (also on scripts/index.js below) makes browsers fetch fresh
        files after a deploy instead of a cached copy (GitHub Pages caches for 10 minutes). Bump
-       both stamps whenever the CSS or JS changes. -->
-  <link rel="stylesheet" href="styles/index.css?v=2026-12-28u" />
+       them on every page whenever the CSS or JS changes. -->
+  <link rel="stylesheet" href="styles/index.css?v=2027-01-02t" />
 </head>
 
 <body>
-  <header>
-    <!-- Nav Bar -->
-    <div class="home-border-wrapper">
-      <nav class="floating-navbar d-flex justify-content-between">
-        <a class="nav-link link" href="#home">✺ Home</a>
-        <a class="nav-link link" href="#profile" data-targets="profile,mission">✳︎ Skills</a>
-        <a class="nav-link link" href="#projects" data-targets="projects,companies">❖ Projects</a>
-        <a class="nav-link link" href="#contact" data-targets="contact,notes">✤ Contact</a>
+  <!-- Nav bar: Carbon's UI shell header, in plain HTML so the links work without IBM's CDN -->
+  <header class="site-header">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="site-header-bar cds--grid">
+      <!-- Phones only: opens the links below as Carbon's side menu -->
+      <button type="button" class="menu-button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="menu-icon-open" viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M2 14.8H18V16H2zM2 11.2H18V12.4H2zM2 7.6H18V8.8H2zM2 4H18V5.2H2z"/></svg>
+        <svg class="menu-icon-close" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg>
+      </button>
+      <a class="site-logo" href="#home" aria-label="Raffy Orbe, home">
+        <svg class="logo" viewBox="0 -820 5228 990" aria-hidden="true">
+          <defs>
+            <clipPath id="logo-left"><path d="M-4000-900H2727L2179 200H-4000z"/></clipPath>
+            <clipPath id="logo-right"><path d="M2727-900H9000V200H2179z"/></clipPath>
+          </defs>
+          <g id="logo-art">
+          <g class="logo-shift"><g clip-path="url(#logo-left)"><g class="logo-unshift"><g class="logo-raffy">
+            <path transform="translate(60.0 0) scale(0.5 -0.5)" d="M152 0Q152 0 152.0 0.0Q152 0 152 0V1432Q152 1432 152.0 1432.0Q152 1432 152 1432H689Q889 1432 1030.0 1307.5Q1171 1183 1171 982Q1171 787 1034.5 661.5Q898 536 677 536H269V740H666Q763 740 833.0 805.0Q903 870 903 972Q903 1064 836.0 1128.0Q769 1192 676 1192H418V0Q418 0 418.0 0.0Q418 0 418 0ZM944 0Q944 0 944.0 0.0Q944 0 944 0L519 647L804 657L1258 0Q1258 0 1258.0 0.0Q1258 0 1258 0Z"/>
+            <path d="M957.0 17.0Q853.0 17.0 785.0 -58.25Q717.0 -133.5 717.0 -255.5Q717.0 -376.5 786.5 -452.75Q856.0 -529.0 962.0 -529.0Q1013.5 -529.0 1056.75 -506.75Q1100.0 -484.5 1121.5 -449.0H1124.5V-512.5H1256.0V0.0H1129.0V-66.5H1126.0Q1102.5 -28.5 1057.25 -5.75Q1012.0 17.0 957.0 17.0ZM987.0 -95.0Q1047.0 -95.0 1087.5 -140.5Q1128.0 -186.0 1128.0 -256.5Q1128.0 -327.5 1087.25 -372.0Q1046.5 -416.5 987.0 -416.5Q928.0 -416.5 887.0 -372.0Q846.0 -327.5 846.0 -256.0Q846.0 -186.0 886.5 -140.5Q927.0 -95.0 987.0 -95.0Z"/>
+            <path transform="translate(1309.0 0) scale(0.5 -0.5)" d="M51 817Q51 817 51.0 817.0Q51 817 51 817V1025Q51 1025 51.0 1025.0Q51 1025 51 1025H713Q713 1025 713.0 1025.0Q713 1025 713 1025V817Q713 817 713.0 817.0Q713 817 713 817ZM216 0Q216 0 216.0 0.0Q216 0 216 0V1125Q216 1279 313.5 1372.0Q411 1465 575 1465Q620 1465 662.0 1459.0Q704 1453 748 1442Q748 1442 748.0 1442.0Q748 1442 748 1442V1228Q748 1228 748.0 1228.0Q748 1228 748 1228Q713 1238 681.5 1243.0Q650 1248 619 1248Q559 1248 520.0 1212.5Q481 1177 481 1111V955V912V0Q481 0 481.0 0.0Q481 0 481 0Z"/>
+            <path transform="translate(1687.0 0) scale(0.5 -0.5)" d="M51 817Q51 817 51.0 817.0Q51 817 51 817V1025Q51 1025 51.0 1025.0Q51 1025 51 1025H713Q713 1025 713.0 1025.0Q713 1025 713 1025V817Q713 817 713.0 817.0Q713 817 713 817ZM216 0Q216 0 216.0 0.0Q216 0 216 0V1125Q216 1279 313.5 1372.0Q411 1465 575 1465Q620 1465 662.0 1459.0Q704 1453 748 1442Q748 1442 748.0 1442.0Q748 1442 748 1442V1228Q748 1228 748.0 1228.0Q748 1228 748 1228Q713 1238 681.5 1243.0Q650 1248 619 1248Q559 1248 520.0 1212.5Q481 1177 481 1111V955V912V0Q481 0 481.0 0.0Q481 0 481 0Z"/>
+            <path d="M2077 -512h146L2285 -375L2208 -221Z"/>
+          </g></g></g></g>
+          <g class="logo-shift"><g clip-path="url(#logo-right)"><g class="logo-unshift"><g class="logo-orbe">
+            <path transform="translate(2746.1 0) scale(0.5 -0.5)" d="M818 -34Q509 -34 292.5 177.0Q76 388 76 718Q76 1048 293.5 1257.0Q511 1466 817 1466Q1123 1466 1340.5 1256.0Q1558 1046 1558 718Q1558 392 1342.0 179.0Q1126 -34 818 -34ZM817 224Q1019 224 1154.5 364.0Q1290 504 1290 718Q1290 934 1153.5 1071.0Q1017 1208 817 1208Q618 1208 481.5 1070.0Q345 932 345 718Q345 503 480.5 363.5Q616 224 817 224Z"/>
+            <path transform="translate(3555.6 0) scale(0.5 -0.5)" d="M123 0Q123 0 123.0 0.0Q123 0 123 0V1025Q123 1025 123.0 1025.0Q123 1025 123 1025H376Q376 1025 376.0 1025.0Q376 1025 376 1025V833L346 866H383Q411 950 493.0 1004.5Q575 1059 666 1059Q693 1059 722.5 1054.5Q752 1050 798 1034Q798 1034 798.0 1034.0Q798 1034 798 1034V781Q798 781 798.0 781.0Q798 781 798 781Q735 803 699.5 810.0Q664 817 634 817Q528 817 458.0 738.5Q388 660 388 541V0Q388 0 388.0 0.0Q388 0 388 0Z"/>
+            <path transform="translate(3963.6 0) scale(0.5 -0.5)" d="M720 -34Q613 -34 524.0 12.5Q435 59 383 135H316L376 201V0Q376 0 376.0 0.0Q376 0 376 0H123Q123 0 123.0 0.0Q123 0 123 0V1432Q123 1432 123.0 1432.0Q123 1432 123 1432H388Q388 1432 388.0 1432.0Q388 1432 388 1432V899H394Q445 972 532.5 1015.5Q620 1059 723 1059Q931 1059 1067.0 909.5Q1203 760 1203 517Q1203 276 1066.5 121.0Q930 -34 720 -34ZM663 191Q783 191 863.5 282.0Q944 373 944 515Q944 656 862.5 745.0Q781 834 663 834Q544 834 462.0 745.5Q380 657 380 515Q380 373 461.5 282.0Q543 191 663 191Z"/>
+            <path d="M4877.84912109375 -218.21592712402344H4621.45068359375Q4619.59423828125 -236.298095703125 4619.59423828125 -255.5Q4619.59423828125 -374.0 4693.09423828125 -451.25Q4766.59423828125 -528.5 4884.59423828125 -528.5Q4994.09423828125 -528.5 5065.09423828125 -456.0Q5136.09423828125 -383.5 5136.09423828125 -263.5Q5136.09423828125 -251.5 5135.34423828125 -242.5Q5134.59423828125 -233.5 5132.09423828125 -218.5L4877.84912109375 -218.21592712402344ZM4755.93310546875 -317.5H5007.09423828125Q5001.09423828125 -363.5 4969.34423828125 -393.5Q4937.59423828125 -423.5 4884.59423828125 -423.5Q4824.59423828125 -423.5 4787.09423828125 -380.0Q4765.01220703125 -354.38458251953125 4755.93310546875 -317.5Z"/>
+          </g></g></g></g>
+          <g class="logo-shift"><g class="logo-accent" transform="translate(77.6 0)"><path d="M2485 -716h146L2274 0h-146Z"/></g></g>
+          <g class="logo-bar logo-accent"><rect x="4620" y="-122" width="516" height="122"/></g>
+          </g>
+        </svg>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="/case-studies/">Case Studies</a>
+        <a href="/stories/">Stories</a>
+        <a href="/career/">Career</a>
       </nav>
+      <!-- LinkedIn, book a call, then the chat in the corner. On phones the first two are in the menu -->
+      <div class="site-actions">
+        <a class="site-action" href="https://www.linkedin.com/in/raffyorbe" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn" title="Connect on LinkedIn">
+          <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M26.2,4H5.8C4.8,4,4,4.8,4,5.7v20.5c0,0.9,0.8,1.7,1.8,1.7h20.4c1,0,1.8-0.8,1.8-1.7V5.7C28,4.8,27.2,4,26.2,4z M11.1,24.4 H7.6V13h3.5V24.4z M9.4,11.4c-1.1,0-2.1-0.9-2.1-2.1c0-1.2,0.9-2.1,2.1-2.1c1.1,0,2.1,0.9,2.1,2.1S10.5,11.4,9.4,11.4z M24.5,24.3 H21v-5.6c0-1.3,0-3.1-1.9-3.1c-1.9,0-2.1,1.5-2.1,2.9v5.7h-3.5V13h3.3v1.5h0.1c0.5-0.9,1.7-1.9,3.4-1.9c3.6,0,4.3,2.4,4.3,5.5V24.3z"/></svg>
+        </a>
+        <a class="site-action" href="https://calendar.app.google/d1XBb6AurgZmydEG9" target="_blank" rel="noopener noreferrer" aria-label="Book a call" title="Book a call">
+          <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"/></svg>
+        </a>
+        <!-- Opens the chat (#chat-panel), as on ibm.com: their masthead's chat icon -->
+        <button type="button" class="chat-button" aria-label="Ask AI Raffy" title="Ask AI Raffy" aria-expanded="false" aria-controls="chat-panel">
+          <svg class="chat-icon-open" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.74 30 16 29l4-7h6a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9v2H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-4.84Z"/><path d="M8 10H24V12H8zM8 16H18V18H8z"/></svg>
+          <svg class="chat-icon-close" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg>
+        </button>
+      </div>
     </div>
   </header>
+
+  <!-- AI Raffy: slides in from the right, under the nav bar. scripts/index.js runs it -->
+  <div class="chat-panel" id="chat-panel" role="dialog" aria-label="Chat with AI Raffy">
+    <h2 class="chat-title">
+      <!-- The favicon's e -->
+      <svg class="chat-mark" viewBox="4542 -528.5 516.5 528.5" fill="currentColor" aria-hidden="true">
+        <path d="M4800.2548828125 -218.21592712402344H4543.8564453125Q4542.0 -236.298095703125 4542.0 -255.5Q4542.0 -374.0 4615.5 -451.25Q4689.0 -528.5 4807.0 -528.5Q4916.5 -528.5 4987.5 -456.0Q5058.5 -383.5 5058.5 -263.5Q5058.5 -251.5 5057.75 -242.5Q5057.0 -233.5 5054.5 -218.5L4800.2548828125 -218.21592712402344ZM4678.3388671875 -317.5H4929.5Q4923.5 -363.5 4891.75 -393.5Q4860.0 -423.5 4807.0 -423.5Q4747.0 -423.5 4709.5 -380.0Q4687.41796875 -354.38458251953125 4678.3388671875 -317.5Z"/><rect class="chat-mark-bar" x="4542" y="-122" width="516" height="122"/>
+      </svg>
+      AI Raffy
+    </h2>
+    <div class="chat-log" role="log" tabindex="-1">
+      <!-- Until the first question. Each prompt sends its text as a question -->
+      <div class="chat-welcome">
+        <p>Choose an option or ask a question:</p>
+        <div class="starter-prompts" role="group" aria-label="Suggested questions">
+          <button type="button" class="chat-action starter-prompt">Tell me about yourself</button>
+          <button type="button" class="chat-action starter-prompt">What have you automated?</button>
+          <button type="button" class="chat-action starter-prompt">What’s your work’s impact?</button>
+        </div>
+      </div>
+    </div>
+    <div class="chat-composer">
+      <div class="floating-chatbar">
+        <input type="text" id="user-input" aria-label="Your question" autocomplete="off" enterkeyhint="send" />
+        <span class="placeholder" id="placeholder" aria-hidden="true"></span>
+        <button type="button" id="send-btn" aria-label="Send">
+          <!-- Carbon's arrow--up -->
+          <svg class="icon-arrow" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M16 4 6 14l1.41 1.41L15 7.83V28h2V7.83l7.59 7.58L26 14 16 4z"/></svg>
+          <!-- Carbon's stop--filled--alt, shown instead while a reply is loading (the button becomes "Stop") -->
+          <svg class="icon-stop" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M24 6H8a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/></svg>
+        </button>
+      </div>
+      <p class="chat-note">AI Raffy can make mistakes. Check info with human Raffy.</p>
+    </div>
+  </div>
+  <!-- Phones: the panel's background, in the page rather than fixed, for iOS Safari -->
+  <div class="chat-scrim" aria-hidden="true"></div>
+  <!-- The open menu's column and the dimmed page beside it: in the page, not fixed, for iOS Safari.
+       So are the links at the bottom of the menu, the bar's icon buttons on wider screens -->
+  <div class="menu-scrim">
+    <div class="menu-actions">
+      <a class="menu-action" href="https://www.linkedin.com/in/raffyorbe" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M26.2,4H5.8C4.8,4,4,4.8,4,5.7v20.5c0,0.9,0.8,1.7,1.8,1.7h20.4c1,0,1.8-0.8,1.8-1.7V5.7C28,4.8,27.2,4,26.2,4z M11.1,24.4 H7.6V13h3.5V24.4z M9.4,11.4c-1.1,0-2.1-0.9-2.1-2.1c0-1.2,0.9-2.1,2.1-2.1c1.1,0,2.1,0.9,2.1,2.1S10.5,11.4,9.4,11.4z M24.5,24.3 H21v-5.6c0-1.3,0-3.1-1.9-3.1c-1.9,0-2.1,1.5-2.1,2.9v5.7h-3.5V13h3.3v1.5h0.1c0.5-0.9,1.7-1.9,3.4-1.9c3.6,0,4.3,2.4,4.3,5.5V24.3z"/></svg> Connect on LinkedIn</a>
+      <a class="menu-action" href="https://calendar.app.google/d1XBb6AurgZmydEG9" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"/></svg> Book a call</a>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1">
 
   <!-- Home Section -->
   <section class="section" id="home">
 
     <div class="home-cell">
-      <!-- Northern lights, different on every visit. Drawn by scripts/index.js -->
-      <canvas class="home-aurora" aria-hidden="true"></canvas>
+      <!-- A field of slashes that tip into underscores, like the logo's marks. Drawn by scripts/index.js -->
+      <canvas class="home-slashes" aria-hidden="true"></canvas>
       <!-- Glitched pixel art from a click or tap on the hero. Drawn by scripts/index.js.
            Disabled for now: without this canvas the hero glitch doesn't run. Uncomment to bring it back.
       <canvas class="home-glitch" aria-hidden="true"></canvas> -->
@@ -52,412 +150,203 @@
       </video> -->
       <div class="home-overlay">
 
-        <div class="row justify-content-center">
-          <!-- The name, subheading and chat bar are centered as one group; the starter prompts hang
-               below it without shifting it -->
-          <div class="col hero-group">
-            <h1 class="mb-1" id="chat">Raffy Orbe</h1>
-            <p class="mb-4 mobile-p">IT Systems, Operations, & Automation</p>
-            <!-- Input layer -->
-            <div class="container chat-glass">
-                  <div class="home-chat-border-wrapper">
-                    <!-- Intro glow: the chat bubble's glow, played once behind the input (see .chat-bar-glow) -->
-                    <div class="chat-glow chat-bar-glow" aria-hidden="true"><div class="chat-glow-clip"><div class="chat-glow-spin"><div class="chat-glow-arc"></div><div class="chat-glow-color"></div></div></div></div>
-                    <!-- The intro glow's crisp 1px line at the input's edge: an unblurred copy of the glow -->
-                    <div class="chat-bar-core" aria-hidden="true"><div class="chat-glow-spin"><div class="chat-glow-arc"></div><div class="chat-glow-color"></div></div></div>
-                    <div id="chat-input-area" class="floating-chatbar">
-                      <input type="text" id="user-input" />
-                      <span class="placeholder" id="placeholder"></span>
-                      <button class="btn btn-primary btn-sm" id="send-btn" aria-label="Send">
-                        <svg class="icon-arrow" xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 24" fill="none"
-                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M12 19V6M5 12l7-7 7 7" />
-                        </svg>
-                        <!-- Shown instead of the arrow while a reply is loading (the button becomes "Stop") -->
-                        <svg class="icon-stop" xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 24"
-                          fill="currentColor">
-                          <rect x="7" y="7" width="10" height="10" rx="2.5" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
+        <div class="cds--grid hero">
+          <div class="cds--row">
+            <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-7 hero-main">
+              <h1 class="hero-title">Creating smarter systems built for humans</h1>
+              <div>
+                <p class="hero-text">I’m Raffy Orbe. I empower people and organizations through IT systems and digital experiences that expand the human potential in an intelligent world.</p>
+                <div class="hero-actions">
+                  <a class="hero-action hero-action-primary" href="/case-studies/">See Case Studies
+                    <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg></a>
+                  <button type="button" class="hero-action" data-open-chat>Ask AI Raffy
+                    <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.74 30 16 29l4-7h6a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9v2H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-4.84Z"/><path d="M8 10H24V12H8zM8 16H18V18H8z"/></svg></button>
+                </div>
+              </div>
             </div>
-
-            <!-- Overlay container for AI reply bubble -->
-            <div id="chat-overlay-container"></div>
-
-            <!-- Starter prompts: each puts its text in the chat bar and sends it (scripts/index.js) -->
-            <div class="starter-prompts" role="group" aria-label="Suggested questions">
-              <button type="button" class="chat-action starter-prompt">Tell me about yourself</button>
-              <button type="button" class="chat-action starter-prompt">What have you automated?</button>
-              <button type="button" class="chat-action starter-prompt">What's your work's impact?</button>
+            <!-- The latest three of stories/index.html, newest first, with the same news-style titles -->
+            <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-4 cds--offset-lg-5">
+              <section class="hero-stories" aria-labelledby="stories-title">
+                <div class="stories-header">
+                  <h2 id="stories-title">Stories</h2>
+                </div>
+                <ul class="stories">
+                  <li><a class="story" href="/stories/ai-enterprise-conference-ibm-roots/">
+                    <span>Reconnecting with my IBM roots at the AI Enterprise Conference and taking note of what to build next</span>
+                    <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg>
+                  </a></li>
+                  <li><a class="story" href="/stories/claude-code-hand-built-portfolio/">
+                    <span>Using Claude Code on my manually coded portfolio made me realize design is still a human job</span>
+                    <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg>
+                  </a></li>
+                  <li><a class="story" href="/stories/nyu-student-worker-to-employee/">
+                    <span>New York University appoints me as an employee to build on my two years of work as a student-worker</span>
+                    <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg>
+                  </a></li>
+                </ul>
+                <div class="section-more">
+                  <a class="view-all" href="/stories/">View all Stories <svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg></a>
+                </div>
+              </section>
             </div>
           </div>
         </div>
-        
-        
-
-        <div class="container hero-stats">
-          <a href="#profile" class="btn btn-primary btn-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </a>
-        </div>
-
 
       </div>
     </div>
 
   </section>
 
-
-  <!-- Profile Section -->
-  <section class="section" id="profile">
-    <div class="container">
-      <div class="row g-4">
-        <div class="col-md-6 col-lg-3">
-          <h2 class="section-label mb-5">Skills</h2>
-          <!-- <p class="subtitle">With end-to-end impact and real results won, a jack of all trades beats a master of one.</p> -->
-          <div class="link-centered">
-            <!-- Opens the skills profile modal (#skills-dialog) -->
-            <!-- Info icon (Feather "info"), not the other links' outbound arrow: it opens a modal in place -->
-            <button type="button" class="link link-button" id="skills-open" aria-haspopup="dialog"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 16v-4M12 8h.01" />
-              </svg> View Talent Model</button>
-          </div>
-          <!-- Asks AI Raffy for an overview of the skills; the reply fades in under the navbar. It
-               plays the chat bar's intro glow, sized for the button, on hover. -->
-          <div class="link-centered">
-            <div class="ask-ai">
-              <div class="chat-glow chat-bar-glow" aria-hidden="true"><div class="chat-glow-clip"><div class="chat-glow-spin"><div class="chat-glow-arc"></div><div class="chat-glow-color"></div></div></div></div>
-              <div class="chat-bar-core" aria-hidden="true"><div class="chat-glow-spin"><div class="chat-glow-arc"></div><div class="chat-glow-color"></div></div></div>
-              <button type="button" class="btn btn-secondary btn-md" data-question="Give me an overview of your skills">✦ Ask about skills</button>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="xp-card-shadow">
-            <div class="xp1-card">
-              <div class="card-content">
-                <span class="skill-icon" aria-hidden="true">✾</span>
-                <h2>Systems</h2>
-                <p>I keep business applications and databases secure, connected and reliable, so people can count on them.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="xp-card-shadow">
-            <div class="xp2-card">
-              <div class="card-content">
-                <span class="skill-icon" aria-hidden="true">✼</span>
-                <h2>Operations</h2>
-                <p>I troubleshoot, document and train, so issues get solved quickly and teams work with confidence.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="xp-card-shadow">
-            <div class="xp3-card">
-              <div class="card-content">
-                <span class="skill-icon" aria-hidden="true">❉</span>
-                <h2>Automation</h2>
-                <p>I turn repetitive manual work into smooth workflows, saving time and cutting errors along the way.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="mission">
-    <div class="container mt-1">
-      <hr style="color: #ffffff;">
-      <div class="row g-4 mt-2 mb-5">
-        <div class="mission-title col-md-6">
-          <h1>Essential is <br>the human potential</h1>
-        </div>
-        <div class="mission-statement col-md-6">
-          <h3>To empower people and organizations through products and experiences that expand the human potential</h3>
-        </div>
-      </div>
-      <hr style="color: #ffffff;">
-    </div>
-  </section>
-
-  <!-- Projects Section -->
+  <!-- Case Studies Section: four of them. The rest are on their own page, case-studies/index.html -->
   <section class="section" id="projects">
-    <div class="container">
-      <div class="row g-4">
-        <div class="col-md-6 col-lg-3">
-          <h2 class="section-label mb-5">Projects</h2>
-          <!-- <p class="subtitle">Designed with vision and built with precision, concept becomes code in seamless
-            transition.</p> -->
-          <div class="link-centered">
-            <a class="link"
-              href="https://www.figma.com/design/Wc2Qg2uSfxj2193lul5HP8/Portfolio?node-id=0-1&t=9bJPBST7S0cZs5iA-1"
-              target="_blank">View my Figma canvas <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M7 17l9.2-9.2M17 17V7H7" />
-              </svg></a><br>
-            <a class="link" href="https://www.github.com/raffyorbe" target="_blank">View my GitHub
-              repos <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 17l9.2-9.2M17 17V7H7" />
-              </svg></a>
-          </div>
-          <!-- Asks AI Raffy for an overview of the projects (see the Skills one above) -->
-          <div class="link-centered">
-            <div class="ask-ai">
-              <div class="chat-glow chat-bar-glow" aria-hidden="true"><div class="chat-glow-clip"><div class="chat-glow-spin"><div class="chat-glow-arc"></div><div class="chat-glow-color"></div></div></div></div>
-              <div class="chat-bar-core" aria-hidden="true"><div class="chat-glow-spin"><div class="chat-glow-arc"></div><div class="chat-glow-color"></div></div></div>
-              <button type="button" class="btn btn-secondary btn-md" data-question="Give me an overview of the projects on this site">✦ Ask about projects</button>
-            </div>
-          </div>
+    <div class="cds--grid">
+      <h2 class="section-title section-title-above">Finding smarter ways to make a bigger impact</h2>
+      <div class="cds--row grid-gap">
+        <!-- The gray part is the result, as on ibm.com. Manrattan's is its goal (the drop that unlocks
+             rewards), not a result yet. The same cards are in case-studies/index.html: change both. -->
+        <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-4">
+          <a class="case-card" href="/case-studies/nyu-airtable-system/">
+            <svg class="pictogram" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M31,31.36H1c-0.199,0-0.36-0.161-0.36-0.36v-3c0-0.199,0.161-0.36,0.36-0.36h1.64V25 c0-0.199,0.161-0.36,0.36-0.36h0.64V13.36H1c-0.153,0-0.289-0.096-0.34-0.241c-0.05-0.144-0.004-0.305,0.115-0.4l15-12 c0.132-0.104,0.318-0.104,0.45,0l15,12c0.12,0.096,0.166,0.256,0.115,0.4c-0.051,0.145-0.187,0.241-0.34,0.241h-2.64v11.28H29 c0.199,0,0.36,0.161,0.36,0.36v2.64H31c0.199,0,0.36,0.161,0.36,0.36v3C31.36,31.199,31.199,31.36,31,31.36z M1.36,30.64h29.28 v-2.28H1.36V30.64z M3.36,27.64h25.28v-2.28H3.36V27.64z M22.36,24.64h5.279V13.36H22.36V24.64z M10.36,24.64h11.28V13.36H10.36 V24.64z M4.36,24.64h5.28V13.36H4.36V24.64z M28,12.64h1.974L16,1.461L2.026,12.64H28z M25.36,23h-0.72v-8h0.721L25.36,23L25.36,23z M7.36,23H6.64v-8h0.72C7.36,15,7.36,23,7.36,23z M16,10.86c-1.577,0-2.86-1.283-2.86-2.86S14.423,5.14,16,5.14S18.86,6.423,18.86,8 S17.577,10.86,16,10.86z M16,5.86c-1.18,0-2.14,0.96-2.14,2.14s0.96,2.14,2.14,2.14S18.14,9.18,18.14,8S17.18,5.86,16,5.86z"/></svg>
+            <h3>See how an Airtable system helps NYU run student programs with fewer tools</h3>
+            <span class="case-result">
+              <strong>14.7%</strong>
+              <span>reduction in annual IT costs</span>
+              <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg>
+            </span>
+          </a>
         </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="project-card glow-5">
-            <div class="project-card bg-image5">
-              <div class="card-content">
-                <p class="tag"><strong>CLAUDE CODE • TABLEAU</strong></p>
-                <svg class="card-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h13M12 5l7 7-7 7" />
-                </svg>
-                <h5><a class="card-link" href="https://raffyorbe.com/manrattan" target="_blank">Manrattan</a></h5>
-                <p>Product concept gamifying New York City rat sightings through community rewards.</p>
-              </div>
-            </div>
-          </div>
+        <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-4">
+          <a class="case-card" href="/case-studies/globe-small-business/">
+            <svg class="pictogram" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M29,31.36H3v-0.72h6.633l5.013-18.708C14.038,11.505,13.64,10.798,13.64,10c0-1.301,1.059-2.36,2.36-2.36 c1.302,0,2.36,1.059,2.36,2.36c0,0.798-0.398,1.505-1.007,1.932l5.014,18.708H29V31.36z M10.379,30.64h11.243l-0.879-3.279h-9.485 L10.379,30.64z M11.451,26.64h9.099l-1.146-4.279h-6.806L11.451,26.64z M12.791,21.64h6.419l-1.146-4.279h-4.126L12.791,21.64z M14.13,16.64h3.74l-1.175-4.385c-0.439,0.136-0.951,0.136-1.39,0L14.13,16.64z M16,8.36c-0.904,0-1.64,0.736-1.64,1.64 s0.736,1.64,1.64,1.64c0.904,0,1.64-0.736,1.64-1.64S16.904,8.36,16,8.36z M7.276,18.755C4.931,16.419,3.64,13.31,3.64,10 c0-3.301,1.286-6.405,3.62-8.74l0.509,0.509C5.571,3.968,4.36,6.891,4.36,10c0,3.117,1.216,6.045,3.424,8.245L7.276,18.755z M24.74,18.74l-0.51-0.51c2.199-2.198,3.409-5.121,3.409-8.23c0-3.11-1.21-6.033-3.409-8.231l0.51-0.509 c2.334,2.334,3.62,5.438,3.62,8.74S27.074,16.405,24.74,18.74z M9.382,16.618C7.614,14.851,6.64,12.5,6.64,10 s0.974-4.851,2.742-6.618l0.509,0.509C8.259,5.522,7.36,7.692,7.36,10s0.899,4.478,2.531,6.109L9.382,16.618z M22.619,16.618 l-0.51-0.509c1.632-1.632,2.53-3.802,2.53-6.109s-0.898-4.477-2.53-6.109l0.51-0.509C24.387,5.15,25.36,7.5,25.36,10 S24.387,14.85,22.619,16.618z M20.497,14.497l-0.51-0.509c1.065-1.066,1.652-2.482,1.652-3.988s-0.587-2.922-1.652-3.988l0.51-0.509 C21.698,6.704,22.36,8.301,22.36,10S21.698,13.296,20.497,14.497z M11.503,14.497C10.302,13.296,9.64,11.699,9.64,10 s0.662-3.296,1.863-4.497l0.509,0.509C10.947,7.077,10.36,8.494,10.36,10s0.587,2.923,1.652,3.988L11.503,14.497z"/></svg>
+            <h3>Learn how designing around small businesses helped Globe grow subscriptions</h3>
+            <span class="case-result">
+              <strong>74%</strong>
+              <span>growth in subscriptions</span>
+              <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg>
+            </span>
+          </a>
         </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="project-card glow-3">
-            <div class="project-card bg-image3">
-              <div class="card-content">
-                <p class="tag"><strong>UI • UX</strong></p>
-                <svg class="card-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h13M12 5l7 7-7 7" />
-                </svg>
-                <h5><a class="card-link" href="https://www.figma.com/proto/Wc2Qg2uSfxj2193lul5HP8/Portfolio?node-id=0-1&p=f&t=jZndnrmmcs1yLN3K-0&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2689%3A491" target="_blank">Globe Design Study</a></h5>
-                <p>Service design concept to connect underserved communities to online services.</p>
-              </div>
-            </div>
-          </div>
+        <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-4">
+          <a class="case-card" href="/case-studies/manrattan/">
+            <svg class="pictogram" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M22.36,31h-0.72v-9.64H8.36V31H7.64V21c0-0.199,0.161-0.36,0.36-0.36h7.64V5.36H1V4.64h15 c0.199,0,0.36,0.161,0.36,0.36v15.64h5.28V14c0-0.199,0.161-0.36,0.36-0.36h2.64v-3.28H24c-0.199,0-0.36-0.161-0.36-0.36V4 c0-0.121,0.061-0.233,0.161-0.299l3-2c0.119-0.081,0.279-0.081,0.398,0l3,2C30.3,3.767,30.36,3.879,30.36,4v6 c0,0.199-0.161,0.36-0.36,0.36h-0.64v3.28H31v0.72h-8.64V31z M25.36,13.64h3.279v-3.28H25.36V13.64z M24.36,9.64h5.279V4.193 L27,2.433l-2.64,1.76V9.64z M29.36,30h-0.72v-2h0.721L29.36,30L29.36,30z M25.36,30h-0.72v-2h0.721L25.36,30L25.36,30z M16.36,30 h-0.72v-2h0.72V30z M12.36,30h-0.72v-2h0.72V30z M29.36,25h-0.72v-2h0.721L29.36,25L29.36,25z M25.36,25h-0.72v-2h0.721L25.36,25 L25.36,25z M16.36,25h-0.72v-2h0.72V25z M12.36,25h-0.72v-2h0.72V25z M29.36,20.002h-0.72v-2h0.721L29.36,20.002L29.36,20.002z M25.36,20.002h-0.72v-2h0.721L25.36,20.002L25.36,20.002z M12.36,19.002h-0.72v-2h0.72V19.002z M8.36,19.002H7.64v-2h0.72V19.002z M4.36,19.002H3.64v-2h0.72V19.002z M12.36,14h-0.72v-2h0.72V14z M8.36,14H7.64v-2h0.72V14z M4.36,14H3.64v-2h0.72V14z M12.36,9 h-0.72V7h0.72V9z M8.36,9H7.64V7h0.72V9z M4.36,9H3.64V7h0.72V9z"/></svg>
+            <h3>Explore how Manrattan turns New York City rat sightings into community rewards</h3>
+            <span class="case-result">
+              <strong>20%</strong>
+              <span>target drop in rat sightings over 30 days</span>
+              <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg>
+            </span>
+          </a>
         </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="project-card glow-4">
-            <div class="project-card bg-image4">
-              <div class="card-content">
-                <p class="tag"><strong>HTML • CSS • JS</strong></p>
-                <svg class="card-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h13M12 5l7 7-7 7" />
-                </svg>
-                <h5><a class="card-link" href="https://raffyorbe.github.io/nyu-jobs" target="_blank">NYU Jobs Portal Prototype</a></h5>
-                <p>Web-based jobs portal designed to ease hiring for aspiring student workers.</p>
-              </div>
-            </div>
-          </div>
+        <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-4">
+          <a class="case-card" href="/case-studies/xbox-home-screen/">
+            <svg class="pictogram" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M23,29.36H9v-0.72h6.64v-4.28H3c-1.301,0-2.36-1.059-2.36-2.36V5c0-1.301,1.059-2.36,2.36-2.36h26 c1.302,0,2.36,1.059,2.36,2.36v17c0,1.302-1.059,2.36-2.36,2.36H16.36v4.279H23V29.36z M1.36,19.36V22c0,0.904,0.736,1.64,1.64,1.64 h26c0.904,0,1.64-0.735,1.64-1.64v-2.64H1.36z M1.36,18.64h29.28V5c0-0.904-0.735-1.64-1.64-1.64H3C2.096,3.36,1.36,4.096,1.36,5 V18.64z"/></svg>
+            <h3>Discover how Xbox could surface ads without disrupting the experience</h3>
+            <span class="case-result">
+              <strong>50%</strong>
+              <span>more games at a glance on Home, with no ad tiles</span>
+              <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg>
+            </span>
+          </a>
         </div>
+      </div>
+      <div class="section-more">
+        <a class="view-all" href="/case-studies/">View all Case Studies
+          <svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-        <div class="col-md-6 col-lg-3 d-none d-md-block"></div>
-
-        <div class="col-md-6 col-lg-3">
-          <div class="project-card glow-1">
-            <div class="project-card bg-image1">
-              <div class="card-content">
-                <p class="tag"><strong>UI • UX</strong></p>
-                <svg class="card-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h13M12 5l7 7-7 7" />
-                </svg>
-                <h5><a class="card-link" href="https://www.figma.com/proto/Wc2Qg2uSfxj2193lul5HP8/Demo?node-id=93-462&t=tmWWZU0HEyRNa4Gf-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=93%3A462" target="_blank">Xbox Design Study</a></h5>
-                <p>Home Screen redesign to surface ads at the right moment without disrupting the experience.</p>
-              </div>
-            </div>
-          </div>
+  <!-- Career Section: the short story. The roles and dates are on career/index.html -->
+  <section class="section" id="career">
+    <div class="cds--grid">
+      <div class="cds--row grid-gap">
+        <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-8">
+          <h2 class="section-title">The journey to the future of work</h2>
         </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="project-card glow-2">
-            <div class="project-card bg-image2">
-              <div class="card-content">
-                <p class="tag"><strong>UI • UX</strong></p>
-                <svg class="card-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h13M12 5l7 7-7 7" />
-                </svg>
-                <h5><a class="card-link" href="https://www.figma.com/proto/Wc2Qg2uSfxj2193lul5HP8/Demo?node-id=130-168&t=LWd3Dn2BN6sjIKAR-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=130%3A168" target="_blank">Twitch Design Study</a></h5>
-                <p>Product navigation redesign to improve feature discovery and repeat engagement.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="project-card glow-6">
-            <div class="project-card bg-image6">
-              <div class="card-content">
-                <p class="tag"><strong>PYTHON • REACT • SQL</strong></p>
-                <svg class="card-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h13M12 5l7 7-7 7" />
-                </svg>
-                <h5><a class="card-link" href="https://raffyorbe.github.io/my-jobs-fe" target="_blank">My Job Board</a></h5>
-                <p>Full-stack personal app to practice new skills and streamline my own career growth process.</p>
-              </div>
-            </div>
+        <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-8">
+          <div class="section-story">
+            <p>Discover how I’ve helped teams at Nokia, IBM, Globe and NYU move forward, turning the complex technologies and workflows already in place into streamlined experiences that help people achieve their personal or professional goals.</p>
+            <a class="view-all" href="/career/">See my career journey
+              <svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg></a>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-
-  <section class="section" id="companies">
-    <div class="container text-center">
-      <hr class="mb-5" style="color: #ffffff;">
-      <h1 class="section-label" style="color: #ffffff">They said yes. <br class="mobile-br">Then said wow!</h1>
-      <p class="mb-5">The next great collaboration starts right now.</p>
-      <div class="row justify-content-center align-items-center gy-5">
-        <div class="col-12 col-md-3">
-          <a href="https://www.nokia.com" target="_blank" rel="noopener noreferrer">
-            <img src="images/Nokia-Logo-New_white.png" alt="Nokia" class="img-fluid logo-img">
-          </a>
-        </div>
-        <div class="col-12 col-md-3">
-          <a href="https://www.ibm.com" target="_blank" rel="noopener noreferrer">
-            <img src="images/ibm-logo_white.png" alt="IBM" class="img-fluid logo-img-s">
-          </a>
-        </div>
-        <div class="col-12 col-md-3">
-          <a href="https://www.globe.com.ph" target="_blank" rel="noopener noreferrer">
-            <img src="images/Globe_Telecom_logo_white.png" alt="Globe Telecom" class="img-fluid logo-img">
-          </a>
-        </div>
-        <div class="col-12 col-md-3">
-          <a href="https://www.nyu.edu" target="_blank" rel="noopener noreferrer">
-            <img src="images/Nyu_short_white_transparent.png" alt="NYU" class="img-fluid logo-img">
-          </a>
-        </div>
-      </div>
-      <hr class="mt-5" style="color: #ffffff;">
+  <!-- Closing message, in the logo's style -->
+  <section class="section" id="closing">
+    <div class="cds--grid">
+      <p class="closing"><span aria-hidden="true">/</span>what will we build next?<span aria-hidden="true">_</span></p>
     </div>
   </section>
 
-  <!-- Contact Section -->
-  <section class="section" id="contact">
-    <div class="container">
-      <div class="row">
-        <div class="col">
-          <div class="contact-cell">
-            <div class="contact-overlay">
-              <h1>Ready to begin? <br class="mobile-br">Loop me in.</h1>
-              <p>I'd love to connect and join the conversation.</p>
-              <div class="d-flex flex-column flex-md-row gap-3 mt-4">
-                <a href="https://calendar.app.google/d1XBb6AurgZmydEG9" target="_blank" class="btn btn-primary btn-md">Book a call</a>
-                <a href="https://www.linkedin.com/in/raffyorbe" target="_blank" class="btn btn-secondary btn-md">Connect
-                  on LinkedIn</a>
-              </div>
+  <!-- AI and data disclaimer: on the homepage only -->
+  <section class="section" id="notes">
+    <div class="cds--grid">
+      <p class="disclaimer">AI Raffy is powered by OpenAI GPT. Impact and results reflect internal and publicly available data. Projects protected by non-disclosure agreements are not included.</p>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- Footer: a site map like ibm.com's. New case studies and stories go here too, on every page -->
+  <footer class="site-footer">
+    <div class="cds--grid">
+      <div class="cds--row">
+        <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-4">
+          <a class="footer-logo" href="/" aria-label="Raffy Orbe, home"><svg class="logo" viewBox="0 -820 5228 990" aria-hidden="true"><use href="#logo-art"/></svg></a>
+        </div>
+        <nav class="cds--col-sm-4 cds--col-md-8 cds--col-lg-12" aria-label="Site map">
+          <div class="cds--row footer-columns">
+            <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
+              <h2 class="footer-title">Explore</h2>
+              <ul class="footer-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/case-studies/">Case Studies</a></li>
+                <li><a href="/stories/">Stories</a></li>
+                <li><a href="/career/">Career</a></li>
+              </ul>
+            </div>
+            <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
+              <h2 class="footer-title">Case Studies</h2>
+              <ul class="footer-links">
+                <li><a href="/case-studies/nyu-airtable-system/">NYU</a></li>
+                <li><a href="/case-studies/globe-small-business/">Globe</a></li>
+                <li><a href="/case-studies/manrattan/">Manrattan</a></li>
+                <li><a href="/case-studies/xbox-home-screen/">Xbox</a></li>
+                <li><a href="/case-studies/twitch-navigation/">Twitch</a></li>
+              </ul>
+            </div>
+            <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
+              <h2 class="footer-title">Stories</h2>
+              <ul class="footer-links">
+                <li><a href="/stories/ai-enterprise-conference-ibm-roots/">Reconnecting with IBM Roots</a></li>
+                <li><a href="/stories/claude-code-hand-built-portfolio/">Testing Claude Code</a></li>
+                <li><a href="/stories/nyu-student-worker-to-employee/">Student-Worker to Employee</a></li>
+                <li><a href="/stories/focus-on-the-now/">Focusing on the Now</a></li>
+              </ul>
+            </div>
+            <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
+              <h2 class="footer-title">Connect</h2>
+              <ul class="footer-links">
+                <li><a href="https://www.linkedin.com/in/raffyorbe" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                <li><a href="https://calendar.app.google/d1XBb6AurgZmydEG9" target="_blank" rel="noopener noreferrer">Book a call</a></li>
+                <li><button type="button" data-open-chat>Ask AI Raffy</button></li>
+              </ul>
             </div>
           </div>
-        </div>
+        </nav>
       </div>
+      <!-- <p id="egg" class="mb-0" style="font-size: 32px;">
+        <span id="eggIcon">🥚</span>
+        <span class="eggmsg">Rawr!</span>
+      </p> -->
     </div>
-  </section>
-
-  <!-- Notes Section: AI and data disclaimer, under the contact card -->
-  <section class="section text-center" id="notes">
-    <div class="container">
-      <hr style="color: #ffffff;">
-      <br>
-      <p class="disclaimer" style="color: #ffffff;">AI Raffy is powered by OpenAI GPT. Impact and results reflect internal
-        and publicly available data. Projects protected by non-disclosure agreements are not included.</p>
-      <hr style="color: #ffffff;">
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="text-center py-4">
-    <p class="mb-0" style="color: #ffffff">© 2026 Raphael Angelo Orbe</p>
-    <!-- <p id="egg" class="mb-0" style="font-size: 32px;">
-      <span id="eggIcon">🥚</span>
-      <span class="eggmsg">Rawr!</span>
-    </p> -->
   </footer>
 
-  <!-- Talent model modal, opened by "View talent model" (#skills-open). Framed like the AI
-       chat bubble: same glow, background and ×. -->
-  <!-- The modal's dim and blur (see .skills-scrim): in the page, not fixed, for iOS Safari -->
-  <div class="skills-scrim" id="skills-scrim" aria-hidden="true"></div>
-  <dialog class="skills-dialog" id="skills-dialog" aria-labelledby="skills-title">
-    <div class="skills-modal">
-      <div class="chat-glow" aria-hidden="true"><div class="chat-glow-clip"><div class="chat-glow-spin"><div class="chat-glow-arc"></div><div class="chat-glow-color"></div></div></div></div>
-      <button type="button" class="chat-close skills-close" aria-label="Close">×</button>
-      <!-- autofocus: opening focuses the content (no ring) rather than the ×, which Tab reaches -->
-      <div class="skills-body" tabindex="-1" autofocus>
-        <!-- <p class="skills-eyebrow">Talent Model</p> -->
-        <h2 class="skills-title" id="skills-title">The shape I'm working towards</h2>
-
-        <div class="skills-layout">
-          <ul class="shape-legend">
-            <li><strong>I-shaped</strong><span>One expertise</span></li>
-            <li><strong>T-shaped</strong><span>One expertise but collaborative</span></li>
-            <li class="current"><strong>M-shaped</strong><span>Several depths joined by bridges</span></li>
-          </ul>
-
-          <!-- The M: three depths (pillars) joined by two bridges, the same trio as the Skills
-               section. The outer pillars are the deepest; each list runs strongest first. -->
-          <div class="m-shape">
-            <div class="m-bridge m-bridge-left" aria-hidden="true"></div>
-            <div class="m-bridge m-bridge-right" aria-hidden="true"></div>
-            <div class="m-pillar m-pillar-left">
-              <h3>Systems</h3>
-              <ul>
-                <li>Administration</li>
-                <li>Access Control</li>
-                <li>Databases</li>
-                <li>Data Integrity</li>
-                <li>Consolidation</li>
-              </ul>
-            </div>
-            <div class="m-pillar m-pillar-center">
-              <h3>Operations</h3>
-              <ul>
-                <li>Troubleshooting</li>
-                <li>Documentation</li>
-                <li>Training</li>
-                <li>Support</li>
-              </ul>
-            </div>
-            <div class="m-pillar m-pillar-right">
-              <h3>Automation</h3>
-              <ul>
-                <li>Workflows</li>
-                <li>AI Integration</li>
-                <li>ETL Pipelines</li>
-                <li>APIs</li>
-                <li>Scripting</li>
-              </ul>
-            </div>
-            <p class="m-bridge-label">User Experience, Product Strategy, and Stakeholder Management as bridges</p>
-          </div>
-        </div>
-
-        <p class="skills-credit">Framework: Sol Rashidi, <em>The Future of Work in the Age of Automation, Augmentation, and Agentic AI</em></p>
-      </div>
-    </div>
-  </dialog>
-
-
   <!-- JS -->
-  <script src="scripts/index.js?v=2026-12-28u"></script>
+  <script src="scripts/index.js?v=2027-01-02t"></script>
 </body>
 
 </html>

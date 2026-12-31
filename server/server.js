@@ -28,15 +28,30 @@ try {
   console.error('Error loading reference file:', err);
 }
 
+// The conversation so far, sent by the page so follow-up questions make sense: the last few
+// questions and replies, oldest first. It comes from the browser, so anything that isn't a plain
+// question or reply is dropped, and long ones are cut (each one adds to the cost of a request).
+const MAX_HISTORY_MESSAGES = 10; // 5 questions and their replies
+const MAX_HISTORY_CHARS = 2000;  // per message
+
+function cleanHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .slice(-MAX_HISTORY_MESSAGES)
+    .filter((m) => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string')
+    .map(({ role, content }) => ({ role, content: content.slice(0, MAX_HISTORY_CHARS) }));
+}
+
 app.post('/api/chat', async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, history } = req.body;
     console.log("Received message:", message);
 
     const completion = await client.chat.completions.create({
       model: 'gpt-6-luna',
       messages: [
         { role: 'system', content: referenceText },
+        ...cleanHistory(history),
         { role: 'user', content: message },
       ],
     });
