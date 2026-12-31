@@ -19,6 +19,12 @@ html {
   z-index: 99999;
 } */
 
+/* No transitions until the styles are in (scripts/index.js adds .is-ready). Without this, the closed
+   chat and menu can flash open while a page loads. */
+html:not(.is-ready) :is(*, ::before, ::after) {
+  transition: none !important;
+}
+
 body {
   font-family: 'Google Sans Flex', sans-serif;
   background-color: #000000;
@@ -26,101 +32,467 @@ body {
   overflow-x: hidden;
 }
 
-/* Nav bar */
-.floating-navbar {
-  position: relative;
-  z-index: 2; 
-  display: flex;
-  gap: 0.5rem;
-  padding-left: 8px;
-  padding-right: 8px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  border-radius: 999px;
-  /* Liquid glass: an even white tint over a darker tint (keeps white text readable over the
-     bright hero), strong blur + saturation, a thin bright rim, faint inner edges and a
-     soft drop shadow. The white tint is even across the surface, Apple-style (it was a
-     diagonal sheen, 0.14 at the top-left fading to 0.03, which read as a bright left side
-     on the black hero). CSS only, so Safari renders it the same as Chrome. The top inner
-     edge matches the bottom's 0.08 (it was a 0.35 specular highlight, which stacked with
-     the border and reflective rim into a top edge that read twice as thick). */
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)),
-    rgba(30, 30, 30, 0.45);
-  backdrop-filter: blur(4px) saturate(180%);
-  -webkit-backdrop-filter: blur(4px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    0 8px 32px rgba(0, 0, 0, 0.35);
-  /* box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); */
-  width: 100%;
+/* Carbon's tokens, set to this site's colors. Carbon's CSS and components read these. */
+/* The site's accent, IBM Blue 60: the main buttons (with white text), hover lines, AI Raffy's icon and
+   the hero's slashes. The logo is all white: thin blue strokes read poorly on black. Tried: terminal
+   green #7cf29a, CRT amber #ffb000, Blue 50 #4589ff, lime and purple. The favicon files (favicon.ico,
+   images/raffyorbe-icon-blue.svg and its PNGs) can't read this, so change them too. Black was tried
+   there: Safari puts a white border around it in dark mode. */
+:root {
+  --accent: #0f62fe;
 }
 
-/* Reflective rim: a 1px ring over the navbar's edge that shows what's behind it,
-   brightened and saturated, so the rim picks up the color of the page under it.
-   It sits on the wrapper, not the navbar, because an element with backdrop-filter can't
-   see the page through a child's backdrop-filter. inset matches the wrapper's padding. */
-.home-border-wrapper::before {
+:root {
+  --cds-background: #000000;
+  --cds-background-hover: #262626; /* solid, so it looks the same on black and on the panels */
+  --cds-background-active: #393939;
+  --cds-border-subtle: #393939;
+  --cds-border-strong: #6f6f6f;
+  --cds-layer: #161616;
+  --cds-layer-accent: #262626;
+  --cds-layer-accent-hover: #333333;
+  --cds-layer-accent-active: #525252;
+  --cds-overlay: rgba(0, 0, 0, 0.6);
+  --cds-text-primary: #ffffff;
+  --cds-text-secondary: #c6c6c6;
+  --cds-text-inverse: #161616;
+  --cds-button-tertiary: #ffffff;
+  --cds-button-tertiary-hover: #f4f4f4;
+  --cds-button-tertiary-active: #c6c6c6;
+  --cds-focus: #ffffff;
+  --header-height: 3rem;
+  --radius: 4px;
+}
+
+/* 2x grid: rows that wrap keep the same 32px gap down as across */
+.grid-gap {
+  row-gap: 2rem;
+}
+
+#main:focus {
+  outline: none;
+}
+
+/* Nav bar: Carbon's UI shell header (48px, flat, a 1px line under it), and flat square
+   highlights as on ibm.com. On phones the links move into Carbon's side menu. */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 99999;
+  box-sizing: content-box;
+  height: var(--header-height);
+  padding-top: env(safe-area-inset-top);
+  background-color: var(--cds-background);
+  border-bottom: 1px solid var(--cds-border-subtle);
+}
+
+/* The grid's width without its margins: the logo and the buttons run to the edges */
+.site-header-bar {
+  display: flex;
+  height: 100%;
+  padding: 0;
+}
+
+/* The grid's margin on both sides of the logo, so it's centered in its highlight and lines up with
+   the page's text. 3px less: the drawing has that much of its own. */
+.site-logo {
+  display: flex;
+  align-items: center;
+  padding: 0 calc(2rem - 3px);
+  transition: background-color 110ms;
+}
+
+@media (width >= 99rem) {
+  .site-logo {
+    padding: 0 calc(2.5rem - 3px);
+  }
+}
+
+.site-logo:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
+}
+
+.logo {
+  display: block;
+  width: 136px;
+  height: auto;
+  fill: #ffffff;
+}
+
+.site-nav {
+  position: relative;
+  display: flex;
+  height: 100%;
+  padding-left: 1rem;
+}
+
+/* Carbon's divider between the name and the links */
+.site-nav::before {
   content: '';
   position: absolute;
-  inset: 4px;
-  z-index: 3;
-  padding: 1px;
-  border-radius: 999px;
-  backdrop-filter: blur(2px) brightness(1.4) saturate(2);
-  -webkit-backdrop-filter: blur(2px) brightness(1.4) saturate(2);
-  /* Ring (full box minus the content box), faded toward the left and right ends so the
-     rim is strongest along the top and bottom and only faint on the sides */
-  mask:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 20%, #000 80%, rgba(0, 0, 0, 0.25)) intersect,
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  -webkit-mask:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 20%, #000 80%, rgba(0, 0, 0, 0.25)),
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: source-in, xor;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: 1.5rem;
+  translate: 0 -50%;
+  background-color: var(--cds-border-subtle);
+}
+
+.menu-button,
+.menu-scrim {
+  display: none;
+}
+
+.site-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--cds-text-secondary);
+  text-decoration: none;
+  transition: background-color 110ms, color 110ms;
+}
+
+/* The page you're on, or the section it belongs to: a blue line at the bottom of the bar (beside the
+   link in the phone menu) */
+.site-nav a[aria-current] {
+  color: var(--cds-text-primary);
+}
+
+.site-nav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background-color: var(--accent);
+}
+
+/* Mouse only: on phones it would stay lit after a tap */
+@media (hover: hover) {
+  .site-nav a:hover,
+  .menu-action:hover {
+    color: var(--cds-text-primary);
+  }
+
+  .site-nav a:hover,
+  .menu-action:hover,
+  .site-action:hover,
+  .site-logo:hover {
+    background-color: var(--cds-background-hover);
+  }
+
+  .chat-button:hover {
+    background-color: color-mix(in srgb, var(--accent) 85%, #000000);
+  }
+}
+
+.site-nav a:active,
+.site-action:active,
+.site-logo:active {
+  background-color: var(--cds-background-active);
+}
+
+.site-nav a:focus-visible,
+.site-action:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
+}
+
+/* The icon buttons at the right: LinkedIn, book a call and the chat, in the far corner */
+.site-actions {
+  display: flex;
+  margin-left: auto;
+}
+
+.site-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--header-height);
+  height: var(--header-height);
+  color: var(--cds-text-primary);
+  transition: background-color 110ms;
+}
+
+/* The chat button. Blue while it opens the chat. */
+.chat-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--header-height);
+  height: var(--header-height);
+  padding: 0;
+  border: 0;
+  color: #ffffff;
+  background-color: var(--accent);
+  transition: background-color 110ms;
+}
+
+/* Wider than the grid: stay in the screen's corner, over the chat panel */
+@media (width >= 99rem) {
+  .site-actions {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+}
+
+.chat-button:active {
+  background-color: color-mix(in srgb, var(--accent) 70%, #000000);
+}
+
+/* Black inside white, to show on the blue */
+.chat-button:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px #000000;
+}
+
+/* The menu and chat buttons while their panel is open: a close button in the panel's gray, joined
+   to it (the shadow covers the nav bar's bottom line), as on ibm.com */
+.menu-button[aria-expanded="true"],
+.chat-button[aria-expanded="true"] {
+  color: var(--cds-text-primary);
+  background-color: var(--cds-layer);
+  box-shadow: 0 1px 0 var(--cds-layer);
+}
+
+@media (hover: hover) {
+  .menu-button[aria-expanded="true"]:hover,
+  .chat-button[aria-expanded="true"]:hover {
+    background-color: var(--cds-background-hover);
+  }
+}
+
+.menu-button[aria-expanded="true"]:active,
+.chat-button[aria-expanded="true"]:active {
+  background-color: var(--cds-background-active);
+}
+
+.chat-button[aria-expanded="false"] .chat-icon-close,
+.chat-button[aria-expanded="true"] .chat-icon-open {
+  display: none;
+}
+
+/* Off screen until a keyboard user tabs to it */
+.skip-link {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: var(--header-height);
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  color: var(--cds-text-primary);
+  background-color: var(--cds-background);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
   pointer-events: none;
 }
 
-/* Base Button Style */
-.floating-navbar a {
-  flex: 1;
-  text-align: center;
-  padding: 0.5rem 0.5rem;
-  border-radius: 999px;
-  transition: all 0.3s ease;
-  color: #ffffff;
-  text-decoration: none;
-  will-change: background-color, backdrop-filter;
-  outline: none;           
-  box-shadow: none;        
-  background-color: transparent;
-  transition: color 0.05s ease;
+.skip-link:focus {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
 }
 
-.floating-navbar a:focus,
-.floating-navbar a:focus-visible {
-  background-color: transparent; 
-  outline: none;
-  box-shadow: none;
+/* Phones: Carbon's menu button and 256px side menu. The links' box is only as tall as they are:
+   iOS Safari paints its bottom bar solid, and keeps it that way, once a fixed layer has reached
+   the bottom of the screen. The rest of the menu's column and the dimmed page are drawn by
+   .menu-scrim, which is in the page rather than fixed. */
+@media (width < 672px) {
+  .menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--header-height);
+    height: var(--header-height);
+    padding: 0;
+    border: 0;
+    color: var(--cds-text-primary);
+    background-color: transparent;
+  }
+
+  .menu-button:active {
+    background-color: var(--cds-background-active);
+  }
+
+  .menu-button:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+
+  .menu-button[aria-expanded="false"] .menu-icon-close,
+  .menu-button[aria-expanded="true"] .menu-icon-open {
+    display: none;
+  }
+
+  .site-logo {
+    padding: 0 calc(1rem - 3px); /* clear of the open menu button's gray */
+  }
+
+  .site-nav {
+    position: fixed;
+    top: calc(var(--header-height) + env(safe-area-inset-top) + 1px);
+    left: 0;
+    display: none;
+    flex-direction: column;
+    width: 16rem;
+    height: auto;
+    margin: 0;
+    padding: 1rem 0 0;
+    background-color: var(--cds-layer);
+    border-right: 1px solid var(--cds-border-subtle);
+    transform: translateX(-100%);
+    transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9), display 240ms allow-discrete; /* as the chat */
+  }
+
+  .site-nav::before {
+    display: none;
+  }
+
+  .site-nav a {
+    flex: none;
+    justify-content: flex-start;
+    height: 3rem;
+  }
+
+  .site-nav a[aria-current]::after {
+    inset: 0 auto 0 0;
+    width: 3px;
+    height: auto;
+  }
+
+  /* LinkedIn and book a call move from the bar to the bottom of the menu (.menu-actions) */
+  .site-action {
+    display: none;
+  }
+
+  .menu-scrim {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: calc(100lvh + 400px); /* top is set to 200px above the view when it opens */
+    z-index: 99998; /* under the nav bar */
+    transition: display 240ms allow-discrete; /* stays until the parts below are gone */
+  }
+
+  /* The dimmed page, which fades */
+  .menu-scrim::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--cds-overlay);
+    opacity: 0;
+    transition: opacity 240ms;
+  }
+
+  /* The menu's column, which slides in with the links */
+  .menu-scrim::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 16rem;
+    background-color: var(--cds-layer);
+    border-right: 1px solid var(--cds-border-subtle);
+  }
+
+  .menu-scrim::before,
+  .menu-actions {
+    transform: translateX(-16rem);
+    transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9);
+  }
+
+  /* At the bottom of the view (200px down the scrim, see above), or under the page links on a very
+     short screen */
+  .menu-actions {
+    position: absolute;
+    top: max(200px + 100dvh - 8rem - 1px, 200px + 15rem + env(safe-area-inset-top));
+    left: 0;
+    width: calc(16rem - 1px);
+    padding: 1rem 0;
+    border-top: 1px solid var(--cds-border-subtle);
+  }
+
+  .menu-action {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 3rem;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    color: var(--cds-text-secondary);
+    text-decoration: none;
+    transition: background-color 110ms, color 110ms;
+  }
+
+  .menu-action:active {
+    background-color: var(--cds-background-active);
+  }
+
+  .menu-action:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+
+  .menu-open .site-nav {
+    display: flex;
+    transform: none;
+  }
+
+  .menu-scrim.open {
+    display: block;
+  }
+
+  .menu-scrim.open::after {
+    opacity: 1;
+  }
+
+  .menu-scrim.open::before,
+  .menu-scrim.open .menu-actions {
+    transform: none;
+  }
+
+  /* Where opening starts from */
+  @starting-style {
+    .menu-open .site-nav {
+      transform: translateX(-100%);
+    }
+
+    .menu-scrim.open::after {
+      opacity: 0;
+    }
+
+    .menu-scrim.open::before,
+    .menu-scrim.open .menu-actions {
+      transform: translateX(-16rem);
+    }
+  }
 }
 
-/* Subtle hover
-.floating-navbar a:hover {
-  background-color: rgba(22, 22, 22, 0.1);
-} */
+@media (width < 672px) and (prefers-reduced-motion: reduce) {
+  .site-nav,
+  .menu-scrim,
+  .menu-scrim::before,
+  .menu-scrim::after,
+  .menu-actions {
+    transition: none;
+  }
+}
 
-/* Active Pill Style */
-.floating-navbar a.active {
-  background-color: rgba(0, 0, 0, 1);  
-  /* background: linear-gradient(to right, rgb(51, 177, 255), rgb(15, 98, 254)); */
-  color: #ffffff;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-weight: 400;
+/* No page scroll behind the open menu, or the chat on phones */
+html.menu-open-lock,
+html.chat-open-lock {
+  overflow: hidden;
 }
 
 /* Home Section */
@@ -128,22 +500,6 @@ body {
   background-color: #f2f4f8;
   text-align: center;
 } */
-
-.home-border-wrapper {
-  position: fixed;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  /* left: 0;
-  right: 0; */
-  margin: 0 auto;
-  z-index: 99999;
-  padding: 4px; /* glow edge */
-  border-radius: 999px;
-  width: 90vw;
-  max-width: 500px;
-  min-width: 320px;
-}
 
 .home-cell {
   background-color: #000000;
@@ -159,31 +515,21 @@ body {
   z-index: 2;
   margin: 0;
   /* Viewport fix */
-  min-height: 100vh; 
   padding-top: env(safe-area-inset-top); 
   padding-bottom: env(safe-area-inset-bottom);
-  height: calc(100dvh + env(safe-area-inset-top) + env(safe-area-inset-bottom)); 
 }
 
 /* The hero's background isn't text to select: long presses there don't highlight anything or
-   open the callout. The chat input and the reply bubble stay selectable, so typing works and a
-   reply can still be copied. */
+   open the callout */
 .home-cell {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
-.home-cell input,
-#chat-overlay-container {
-  user-select: text;
-  -webkit-user-select: text;
-  -webkit-touch-callout: default;
-}
-
-/* The hero's background, bottom to top: the aurora, then the pixel-art glitch. Both sit under
-   .home-overlay (z-index 20), so the content (nav, text, chat bar, buttons) stays above. */
-.home-aurora,
+/* The hero's background, bottom to top: the slash field, then the pixel-art glitch. Both sit under
+   .home-overlay (z-index 20), so the content (text, buttons) stays above. */
+.home-slashes,
 .home-glitch {
   position: absolute;
   inset: 0;
@@ -196,20 +542,6 @@ body {
 
 .home-glitch {
   z-index: 1;
-}
-
-/* scripts/index.js adds .is-lit with the first frame */
-.home-aurora {
-  /* Smooths away the faint checker the shader's stepping leaves. The canvas is slightly larger
-     than the hero so the blur's faded edges fall outside it. */
-  filter: blur(4px);
-  transform: scale(1.03);
-  opacity: 0;
-  transition: opacity 2.5s ease;
-}
-
-.home-aurora.is-lit {
-  opacity: 1;
 }
 
 .home-video {
@@ -225,70 +557,132 @@ body {
 .home-overlay {
   /* background-color: rgba(15, 98, 254, 0.1); */
   /* Fades the bottom of the hero into the black of the next section. It sits over the
-     aurora, so the aurora dims toward the bottom too. */
+     slash field, so that dims toward the bottom too. */
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.1) 60%, rgba(0, 0, 0, 1) 100%);
   /* padding: 16px 16px; */
-  position: absolute;
-  top: 0;
-  left: 0;
+  /* At least a screen tall, and taller when the content is (phones, short windows) */
+  position: relative;
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  text-align: center;
+  padding-top: calc(var(--header-height) + 3rem);
+  padding-bottom: 3rem;
+  text-align: left;
   z-index: 20;
 }
 
-/* Chat-active layer: a flat black 50% overlay with a frosted blur, sitting on top of
-   .home-overlay's fade to black. It's a sibling of the content
-   rather than an ancestor, so the backdrop-filter never touches the chat bubble or its
-   blurred glow.
-
-   It sits above the hero's memoji, headline and subheadline, which get frosted. Only the
-   chat bar, chat bubble, starter prompts and scroll arrow are lifted above it (z-index 2,
-   see below). The floating navbar is outside #home, so it stays above everything.
-
-   Fades by transitioning the background alpha and the blur radius themselves instead of
-   the element's opacity, since opacity on a backdrop-filter element is unreliable in Safari. */
-.home-overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-color: rgba(0, 0, 0, 0);
-  -webkit-backdrop-filter: blur(0px);
-  backdrop-filter: blur(0px);
-  transition:
-    background-color 0.35s ease,
-    -webkit-backdrop-filter 0.35s ease,
-    backdrop-filter 0.35s ease;
+/* The hero's text: left-aligned on the grid, like ibm.com's */
+.hero {
+  width: 100%;
 }
 
-/* Set by scripts/index.js while an AI chat bubble (loading or with a reply) is showing */
-.home-overlay.chat-active::before {
-  background-color: rgba(0, 0, 0, 0.5);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+/* On desktop it fills the hero: the headline at the top, the subheadline and buttons at the bottom,
+   and Stories down the right side. Below that they stack. */
+@media (width >= 66rem) {
+  .home-overlay {
+    padding-top: calc(var(--header-height) + 4rem);
+    padding-bottom: 4rem;
+  }
+
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero > .cds--row {
+    flex: 1;
+  }
+
+  .hero-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
 }
 
-/* Chat bar (its wrapper holds the chat bubble) and starter prompts stay above the frosted layer
-   (the prompts are already positioned, so they only need the z-index) */
-.home-overlay .chat-glass {
-  position: relative;
-  z-index: 2;
+.hero-title {
+  margin: 0;
+  font-size: clamp(2.625rem, 3.7vw, 4rem); /* ibm.com's: 47px on a 1280px screen */
+  font-weight: 300;
+  line-height: 1.19;
+  text-wrap: balance;
 }
 
-.home-overlay .starter-prompts {
-  z-index: 2;
+.hero-text {
+  max-width: 30rem;
+  margin: 3rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 
-/* Scroll-down arrow is navigation, so it also stays above the frost. It's already
-   position: absolute, so only the z-index is needed (position: relative would move it). */
-.home-overlay .hero-stats {
-  z-index: 2;
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+/* Carbon's button shape: 48px tall, the label at the left and the icon at the right. In its tertiary
+   style for dark themes, a white outline that fills in on hover, unless it's the primary one */
+.hero-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 14rem;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: 1px solid var(--cds-button-tertiary);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  color: var(--cds-button-tertiary);
+  background-color: transparent;
+  text-decoration: none;
+  transition: background-color 110ms, color 110ms;
+}
+
+.hero-action-primary {
+  border-color: transparent;
+  color: #ffffff;
+  background-color: var(--accent);
+}
+
+@media (hover: hover) {
+  .hero-action:hover {
+    color: var(--cds-text-inverse);
+    background-color: var(--cds-button-tertiary-hover);
+  }
+
+  .hero-action-primary:hover {
+    color: #ffffff;
+    background-color: color-mix(in srgb, var(--accent) 85%, #000000);
+  }
+}
+
+.hero-action:active {
+  color: var(--cds-text-inverse);
+  background-color: var(--cds-button-tertiary-active);
+}
+
+.hero-action-primary:active {
+  color: #ffffff;
+  background-color: color-mix(in srgb, var(--accent) 70%, #000000);
+}
+
+.hero-action:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 2px;
+}
+
+@media (width < 672px) {
+  .hero-action {
+    width: 100%;
+  }
 }
 
 /* .home-overlay p{
@@ -301,105 +695,6 @@ body {
   height: 88px;
   /* filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5)); */
 }
-
-.hero-stats {
-  position: absolute;
-  bottom: 56px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-}
-
-/* The scroll-down arrow is a special button, so it keeps Bootstrap's 1px border */
-.hero-stats .btn {
-  border-width: 1px;
-}
-
-.chat-glass {
-  display: inline-block;
-  padding: 5px;
-  border-radius: 48px;
-  width: 640px;
-  isolation: isolate;
-  /* background: linear-gradient(to bottom, rgb(255, 255, 255) 0%, rgb(208, 226, 255) 100%); */
-  /* box-shadow: 0 0px 12px rgba(255, 255, 255, 0.5);  */
-  /* animation: glow 6s ease-in-out infinite; */
-}
-
-/* Liquid glass layer, same treatment as the navbar. It lives on ::before instead of
-   .chat-glass itself so .chat-glass has no backdrop-filter, which would stop the rim
-   (::after) from seeing the page. */
-.chat-glass::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)),
-    rgba(30, 30, 30, 0.45);
-  backdrop-filter: blur(4px) saturate(180%);
-  -webkit-backdrop-filter: blur(4px) saturate(180%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08), /* matches the bottom, like the navbar's */
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
-  pointer-events: none;
-}
-
-/* Reflective rim, same as the navbar's. z-index 0 keeps it above the glass layer (-1) but
-   under .home-chat-border-wrapper (1), so the chat bubble, which overlaps the glass's top
-   edge, is never drawn over by the rim. */
-.chat-glass::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  padding: 1px;
-  border-radius: inherit;
-  backdrop-filter: blur(2px) brightness(1.4) saturate(2);
-  -webkit-backdrop-filter: blur(2px) brightness(1.4) saturate(2);
-  /* Ring (full box minus the content box), faded toward the left and right ends so the
-     rim is strongest along the top and bottom and only faint on the sides */
-  mask:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 20%, #000 80%, rgba(0, 0, 0, 0.25)) intersect,
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  -webkit-mask:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 20%, #000 80%, rgba(0, 0, 0, 0.25)),
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: source-in, xor;
-  pointer-events: none;
-}
-
-@keyframes glow {
-  0%, 100% {
-    box-shadow: 0 0 12px rgba(15, 98, 254, 0.5);
-  }
-  /* 25% {
-    box-shadow: 0 0 12px rgba(8, 189, 186, 0.7);
-  }
-  50% {
-    box-shadow: 0 0 12px rgba(165, 110, 255, 0.7);
-  }
-  75% {
-    box-shadow: 0 0 12px rgba(238, 83, 150, 0.7);
-  } */
-  50% {
-    box-shadow: 0 0 12px rgba(51, 177, 255, 0.8);
-  }
-}
-
-/* The solid-to-glass intro and golden glow (tried 2026-10-15) were dropped: the bar
-   starts as glass and the intro is the chat bubble's glow played once (.chat-bar-glow). */
-
-/* .chat-glass p {
-  margin: 0;
-  font-size: 16px;
-  color: #ffffff;
-  text-shadow: none;
-} */
 
 #home {
   position: relative;
@@ -419,7 +714,7 @@ body {
   border-radius: inherit;
   z-index: 1;
   opacity: 0;
-  
+
   --angle: 0deg;
   background: conic-gradient(
     from var(--angle),
@@ -436,41 +731,112 @@ body {
   animation-delay: 1s;
 } */
 
-@keyframes chat-glow-spin {
-  to {
-    transform: rotate(360deg);
+.hero > .cds--row {
+  row-gap: 4rem;
+}
+
+/* Where Stories sits below the text, the slashes fade out like on desktop (.home-overlay's gradient)
+   but are gone by the top of Stories, not the bottom of the hero. Behind the hero's content, and as wide as the screen (.home-cell clips the rest). */
+@media (width < 66rem) {
+  .hero-stories {
+    position: relative;
+  }
+
+  .hero-stories::before {
+    content: "";
+    position: absolute;
+    inset: -38rem -100vw -100vh;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.1) 25rem, #000000 38rem);
+    pointer-events: none;
   }
 }
 
-.contact-cell {
-  background-image: url(../images/milad-fakurian-3jKKdDZQjWs-unsplash.jpg); 
-  background-size: cover;
-  background-position: center;
-  color: #ffffff;
-  position: relative;
-  text-align: center;
-  /* box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); */
-  border-radius: 8px;
-  height: 400px;
+/* Stories: LinkedIn posts, like ibm.com's Latest News: a small heading, then headlines with an arrow
+   under each and lines between them */
+.stories-header {
+  margin-bottom: 1rem;
+}
+
+.stories-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.stories {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story {
+  display: block;
+  padding: 1.5rem 1rem 1rem 0;
+  border-bottom: 1px solid var(--cds-border-strong);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cds-text-primary);
+  text-decoration: none;
+}
+
+/* Long headlines stop after six lines */
+.story span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
   overflow: hidden;
 }
 
-.contact-overlay {
-  background-color: rgba(0, 0, 0, 0.1);
-  /* background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 1) 100%); */
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 40px 40px;
-  z-index: 20;
-  /* border-radius: 36px; */
+.story svg {
+  display: block;
+  margin: 1rem 0 0 -0.25rem; /* lines the arrow up with the text, past the icon's own padding */
+  transition: transform 110ms;
+}
+
+@media (hover: hover) {
+  .story:hover {
+    text-decoration: underline;
+  }
+
+  .story:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+.story:active {
+  color: var(--cds-text-secondary);
+}
+
+.story:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 2px;
+}
+
+.stories + .section-more {
+  margin-top: 0.5rem;
+}
+
+/* Placeholder art: a Carbon pictogram on a flat field */
+.art {
+  display: grid;
+  place-items: center;
+  height: 11rem;
+  color: var(--accent);
+  background-color: var(--cds-layer-accent);
+}
+
+.pictogram {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+}
+
+.art .pictogram {
+  width: 5rem;
+  height: 5rem;
 }
 
 /* General Section Styling */
@@ -488,1068 +854,973 @@ body {
   text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
 } */
 
-h2.ai-welcome{
+/* Case studies and career: ibm.com's section heading */
+.section-title {
+  font-size: 2.625rem;
   font-weight: 300;
-  text-align: center;
-  color: #0f62fe;
-  /* background: linear-gradient(to bottom, #0f62fe, #33b1ff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent; */
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
-#chat{
-  scroll-margin-top: 240px;
-  font-family: 'Google Sans Flex', sans-serif;
+/* A heading over its cards rather than beside them */
+.section-title-above {
+  margin: 0 0 2.5rem;
 }
 
-#profile{
-  scroll-margin-top: 0px;
-  padding-top: 80px;
+/* A short writeup beside its heading, after ibm.com's "The essentials to scale AI" */
+.section-story p {
+  max-width: 40rem;
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  text-align: left;
+  text-wrap: pretty;
 }
 
-#projects{
-  scroll-margin-top: 60px;
-}
-
-#companies h1{
-  font-weight: 300;
-}
-
-#companies p{
-  font-weight: 300;
-  font-size: 20px;
-}
-
-#contact{
-  scroll-margin-top: 60px;
-}
-
-/* Plain text, lined up with the title (it was a square outlined box; an outlined pill was
-   tried) */
-p.tag{
-  display:inline-block;
-  align-self:first baseline;
-  font-size: 12px;
-  /* box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); */
-}
-
-.section-label{
-  font-size: 32px;
-}
-
-.mission-title h1{
-  font-size: 48px;
-  font-weight: 300;
-  color: #ffffff;
-}
-
-.mission-statement h3{
-  font-size: 32px;
-  font-weight: 300;
-}
-
-.mobile-br{
-  display: none;
-}
-
-/* Buttons */
-.btn:active,
-.btn.active,
-.btn.show {
-  color: inherit !important;
-  background-color: inherit !important;
-  border-color: inherit !important;
-  box-shadow: none !important;
-}
-
-.btn-primary {
-  background-color: #000000;
-  /* border-color: #0f62fe; */
-  border-color: #000000;
-  border-radius: 999px;
-  border-width: 1.5px; /* same weight as .btn-secondary */
-}
-
-.btn-primary:hover,
-.btn-primary:not(#send-btn):focus-visible{
-  background-color: #262626;
-  border-color: #262626;
-}
-
-.btn-secondary{
-  background-color: transparent;
-  border-color: #ffffff;
-  border-radius: 999px;
-  border-width: 1.5px;
-  color: #ffffff;
-}
-
-.btn-secondary:hover,
-.btn-secondary:focus-visible,
-.btn-secondary.btn-coming-soon {
-  background-color: #ffffff;
-  border-color: transparent;
-  color: #000000;
-}
-
-.link{
-text-decoration: none;
-color: #ffffff;
-}
-
-.link:hover,
-.link:focus-visible{
-  text-decoration: underline;
-}
-
-/* Keyboard focus: a white ring (like the project cards') on top of the hover state.
-   The send button and company logos get the ring only. */
-.link:focus-visible,
-.btn-primary:focus-visible,
-.btn-secondary:focus-visible,
-#companies a:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.link-white{
-  color: #ffffff;
-}
-
-.hero-group {
-  position: relative;
-}
-
-/* Starter prompts under the chat bar. The buttons are the reply bubble's (.chat-action). Out of
-   the flow, so the name and chat bar stay vertically centered however many rows they take. */
-.starter-prompts {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+/* The link to the rest, under the cards or stories at the right */
+.section-more {
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
+  justify-content: flex-end;
+  margin-top: 1.25rem; /* 2rem to the text, with the link's padding */
 }
 
-.starter-prompt {
+.view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0; /* a bigger target */
+  font-size: 1rem;
+  line-height: 1.25;
+  color: var(--cds-text-primary);
+  text-decoration: none;
+}
+
+.view-all svg {
+  transition: transform 110ms;
+}
+
+@media (hover: hover) {
+  .view-all:hover {
+    text-decoration: underline;
+  }
+
+  .view-all:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+.view-all:active {
+  color: var(--cds-text-secondary);
+}
+
+.view-all:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 2px;
+}
+
+/* Pages other than the homepage: the footer stays at the bottom of the window when there's little
+   above it */
+.child-page {
+  display: flex;
+  flex-direction: column;
+  overflow: visible; /* html already hides sideways overflow; a second one here breaks sticky */
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.child-page main {
+  flex: 1 0 auto;
+}
+
+/* The first section of a page without the hero: clears the nav bar */
+.page-top {
+  padding-top: calc(var(--header-height) + 4rem);
+  padding-bottom: 4rem;
+}
+
+#projects,
+#career {
+  padding-top: 5rem;
+}
+
+/* The closing message: always on one line, with the logo's slash and bar in blue. Tried and dropped:
+   a loop between it and the logo, too laggy in Safari */
+#closing {
+  padding-block: 8rem;
+}
+
+.closing {
+  margin: 0;
+  font-size: clamp(1.25rem, 6.4vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
   white-space: nowrap;
 }
 
-/* While a reply loads */
-.starter-prompt:disabled {
-  opacity: 0.4;
-  cursor: default;
+.closing span {
+  color: var(--accent);
 }
 
-/* One per row where all three don't fit side by side */
-@media (width < 660px) {
-  .starter-prompts {
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+/* Case studies: an outlined card, with the result in a gray part at the bottom */
+.case-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: var(--radius);
+  color: var(--cds-text-primary);
+  text-decoration: none;
+  transition: background-color 110ms;
+}
+
+/* On hover, a blue border draws itself from the top left corner, both ways around, to the bottom
+   right. The whole border is always there; a growing triangle uncovers it. */
+.case-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px; /* over the gray border */
+  border: 1px solid var(--accent);
+  border-radius: inherit;
+  clip-path: polygon(0 0, 0 0, 0 0);
+  transition: clip-path 240ms cubic-bezier(0.2, 0, 0.38, 0.9);
+  pointer-events: none;
+}
+
+.case-card > .pictogram {
+  margin: 1.5rem 1rem 1.5rem;
+}
+
+.case-card h3 {
+  flex: 1;
+  margin: 0;
+  padding: 0 1rem 2rem;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.33;
+}
+
+.case-result {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  padding: 1rem;
+  font-size: 1rem;
+  color: var(--cds-text-secondary);
+  background-color: var(--cds-layer);
+  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px); /* inside the card's border */
+  transition: background-color 110ms;
+}
+
+.case-result strong {
+  grid-column: 1 / -1;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cds-text-primary);
+}
+
+/* Side by side, the gray parts line up: room for three lines under the number */
+@media (width >= 672px) {
+  .case-result {
+    grid-template-rows: auto 1fr;
+    min-height: 8.5rem;
   }
 }
 
-.disclaimer {
-  font-size: 12px;
-  text-align: center;
-  color: #161616;
-  margin-top: 8px;
-  margin-bottom: 40px;
-  opacity: 0.8;
-  /* font-weight: lighter; */
+.case-result svg {
+  align-self: end;
+  color: var(--cds-text-primary);
 }
 
-/* Project Cards */
-.project-card {
-  background: #000000;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  border-radius: 8px;
-  min-height: 300px;
-}
-
-.project-card-empty {
-  background: #161616;
-  border-radius: 8px;
-  min-height: 300px;
-}
-
-/* Project Cards with Background Image */
-/* Card 4 */
-.project-card.bg-image1 {
-  position: relative;
-  background-size: cover;
-  background-position: center;
-  background-image: url(../images/milad-fakurian-Ln-NOJdhpZA-unsplash.jpeg);
-  color: white;
-  overflow: hidden;
-  display: flex;
-  align-items: end; 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* Card 5 */
-.project-card.bg-image2 {
-  position: relative;
-  background-size: cover;
-  background-position: center;
-  background-image: url(../images/codioful-formerly-gradienta-H5eYSjFGw5M-unsplash.jpeg);
-  color: white;
-  overflow: hidden;
-  display: flex;
-  align-items: end; 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* Card 2 */
-.project-card.bg-image3 {
-  position: relative;
-  background-size: cover;
-  background-position: center;
-  background-image: url(../images/codioful-formerly-gradienta-0puD7g0Aa1U-unsplash.jpeg);
-  color: white;
-  overflow: hidden;
-  display: flex;
-  align-items: end; 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* Card 3 */
-.project-card.bg-image4 {
-  position: relative;
-  background-size: cover;
-  background-position: center;
-  background-image: url(../images/muhammad-ridwan-imam-fajar-meqxXc9zPGI-unsplash.jpeg);
-  color: white;
-  overflow: hidden;
-  display: flex;
-  align-items: end; 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* Card 1 */
-.project-card.bg-image5 {
-  position: relative;
-  background-size: cover;
-  background-position: center;
-  background-image: url(../images/codioful-formerly-gradienta-5GClY37K3rU-unsplash.jpeg);
-  color: white;
-  overflow: hidden;
-  display: flex;
-  align-items: end; 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* Card 6 */
-.project-card.bg-image6 {
-  position: relative;
-  background-size: cover;
-  background-position: center;
-  background-image: url(../images/codioful-formerly-gradienta-5GClY37K3rU-unsplash2.jpeg);
-  color: white;
-  overflow: hidden;
-  display: flex;
-  align-items: end; 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* Dark overlay */
-.project-card.bg-image1::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 45, 156, 0.1);
-  z-index: 1;
-}
-
-.project-card.bg-image2::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 45, 156, 0.1);
-  z-index: 1;
-}
-
-.project-card.bg-image3::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 45, 156, 0.1);
-  z-index: 1;
-}
-
-.project-card.bg-image4::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 45, 156, 0.1);
-  z-index: 1;
-}
-
-.project-card.bg-image5::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 45, 156, 0.1);
-  z-index: 1;
-}
-
-.project-card.bg-image6::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 45, 156, 0.1);
-  z-index: 1;
-}
-
-/* XP Cards */
-/* No card, just text: a large icon, a bold title under it, then a short pitch that names the
-   skills (like IBM's feature columns). (They were solid #262626 cards with pills;
-   a soft gradient, glass edges, 24px corners and a nutrition-label style were tried.) */
-.xp1-card,
-.xp2-card,
-.xp3-card {
-  position: relative;
-  display: flex;
-}
-
-/* Glows like a placeholder letter at its brightest (glow-letter): a white core with the chat
-   glow's green and violet light around it, in em so it scales with the icon (narrower than
-   the letters' 0.25 / 0.625 / 1.125em, which at 64px spread too far). The glow breathes:
-   it swells and its violet gives way to green, then settles back.
-   Each icon is offset in the cycle so the three don't pulse in unison. */
-.skill-icon {
-  display: block;
-  font-size: 64px;
-  line-height: 1;
-  margin-bottom: 32px;
-  text-shadow: 0 0 0.1em #ffffff, 0 0 0.3em #7a35e8, 0 0 0.6em #2be38f;
-  animation: skill-icon-glow 4s ease-in-out infinite;
-}
-
-.xp2-card .skill-icon {
-  animation-delay: -1.33s;
-}
-
-.xp3-card .skill-icon {
-  animation-delay: -2.67s;
-}
-
-@keyframes skill-icon-glow {
-  0%, 100% {
-    text-shadow: 0 0 0.1em #ffffff, 0 0 0.3em #7a35e8, 0 0 0.6em #2be38f;
+@media (hover: hover) {
+  .case-card:hover .case-result {
+    background-color: var(--cds-background-hover);
   }
-  50% {
-    text-shadow: 0 0 0.14em #ffffff, 0 0 0.4em #2be38f, 0 0 0.8em #12a86b;
+
+  .case-card:hover {
+    background-color: var(--cds-layer);
+  }
+
+  .case-card:hover::after {
+    clip-path: polygon(0 0, 205% 0, 0 205%);
+    transition-duration: 700ms;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skill-icon {
-    animation: none;
+  .case-card::after {
+    transition: none;
   }
 }
 
-/* Fix for shadow disappearing after webkit fix
-.xp-card-shadow{ 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  border-radius: 36px;
-} */
-
-/* keep content above gradient */
-.xp1-card > *,
-.xp2-card > *,
-.xp3-card > * {
-  position: relative;
-  z-index: 1;
+.case-card:active .case-result {
+  background-color: var(--cds-background-active);
 }
 
-
-#profile .row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch; /* equal column heights */
-}
-
-#profile .row > [class*="col-"] {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Card content */
-.project-card .card-content {
-  position: relative;
-  z-index: 2;
-  padding: 20px;
-  /* Fill the whole card so the title link's ::after can cover it */
-  align-self: stretch;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-/* Tag and title sit in the top-left corner, inside the same 20px padding;
-   the description stays at the bottom */
-.project-card .card-content > h5 {
-  margin-bottom: auto;
-  font-size: 24px; /* same as the skill card titles */
-}
-
-/* Keeps the title's old 0.5rem gap as a minimum when a card is short on space */
-.project-card .card-content > h5 + * {
-  margin-top: 0.5rem;
-}
-
-/* Right arrow in the bottom-right corner, inside the 20px padding, signals the card is a
-   link. Same icon set as the send button (the send arrow turned right). */
-.project-card .card-arrow {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  color: #ffffff;
-  transition: transform 0.3s ease;
-}
-
-/* The description keeps a dedicated column clear for the arrow (24px icon + 12px gap,
-   like the chat bubble's close button), so text never runs under it */
-.project-card .card-content > h5 + p {
-  margin-right: 36px;
-}
-
-.project-card:hover .card-arrow,
-.project-card:has(.card-link:focus-visible) .card-arrow {
-  transform: translateX(4px);
-}
-
-/* Keep the 20px bottom padding now that the text, not a button, ends the card */
-.project-card .card-content > :last-child {
-  margin-bottom: 0;
-}
-
-/* The title link stretches over the whole card, so the card is the click target */
-.project-card .card-link {
-  color: inherit;
-  font-size: inherit; /* keep the h5 size; some breakpoints shrink every a to 14px */
-  text-decoration: none;
-}
-
-.project-card .card-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: 8px;
-}
-
-.project-card .card-link:focus-visible {
-  outline: none;
-}
-
-.project-card .card-link:focus-visible::after {
-  outline: 2px solid #ffffff;
+/* Inside the edge, where the rounded corners can't clip it */
+.case-card:focus-visible {
+  outline: 2px solid var(--cds-focus);
   outline-offset: -2px;
 }
 
-/* .project-card p, .project-card h5{
- text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-} */
-
-/* XP Card content */
-.xp1-card .card-content,
-.xp2-card .card-content,
-.xp3-card .card-content {
-  position: relative;
-  z-index: 2;
-  padding: 0 0 20px; /* the old card's bottom padding, for room under each group */
-  color: #ffffff;
-  flex: 1;
+/* A page's list of links (case studies, and later pages like it), after Carbon's structured list:
+   full-width rows with a line under each. On hover the line turns blue, drawn from the left. */
+.link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--cds-border-subtle);
 }
 
-/* Phones: centered, one group under another */
-@media (width < 576px) {
-  .xp1-card .card-content,
-  .xp2-card .card-content,
-  .xp3-card .card-content,
-  .xp1-card .card-content > h2,
-  .xp2-card .card-content > h2,
-  .xp3-card .card-content > h2 {
-    text-align: center;
+.link-list a {
+  display: grid;
+  grid-template-columns: 1fr 13rem 1.25rem;
+  gap: 0 2rem;
+  align-items: start;
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid var(--cds-border-subtle);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cds-text-primary);
+  text-decoration: none;
+  transition: background-color 110ms;
+}
+
+.link-list-name,
+.link-list-result {
+  display: block;
+  color: var(--cds-text-secondary);
+}
+
+.link-list h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.33;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.link-list .link-list-name + h2 {
+  margin-top: 0.25rem;
+}
+
+.link-list-result strong {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cds-text-primary);
+}
+
+.link-list-arrow {
+  margin-top: 0.125rem;
+}
+
+@media (hover: hover) {
+  .link-list a:hover {
+    background-color: var(--cds-layer);
   }
 }
 
-.xp1-card .card-content > h2,
-.xp2-card .card-content > h2,
-.xp3-card .card-content > h2 {
-  margin: 0 0 4px;
-  font-size: 1.25rem;
-  font-weight: 600;
+.link-list a:active {
+  background-color: var(--cds-background-active);
 }
 
-.xp1-card .card-content > p,
-.xp2-card .card-content > p,
-.xp3-card .card-content > p {
+.link-list a:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
+}
+
+/* Rows with only a headline, such as stories */
+.link-list-plain a {
+  grid-template-columns: 1fr 1.25rem;
+}
+
+/* Long titles end in … after two lines (three on phones), so the rows stay alike */
+.link-list-plain h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Phones: the facts go under the headline */
+@media (width < 672px) {
+  .link-list a {
+    grid-template-columns: 1fr 1.25rem;
+    gap: 1rem;
+    padding: 1.5rem 0;
+  }
+
+  .link-list-result {
+    grid-row: 2;
+  }
+
+  .link-list-plain h2 {
+    -webkit-line-clamp: 3;
+  }
+}
+
+/* A story: a LinkedIn post as an article, laid out like a case study (.case-page) */
+.case-hero-text > .story-meta {
   margin: 0;
-  font-size: 1rem; /* the site's paragraphs are 14px here */
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cds-text-secondary);
+}
+
+.story-page video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+/* Two photos side by side */
+.story-media-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+/* A tall photo on its own is cropped to a square, so it fits in the window */
+.story-page figure:not(.story-media-pair) > img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.story-text p a {
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Career: a line down the left with a dot for each role, filled in for the current one */
+.timeline,
+.timeline-roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.timeline-org {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 2rem;
+}
+
+.timeline-name h2 {
+  display: flex;
+  align-items: center;
+  height: 2.5rem;
+  margin: 0;
+}
+
+.timeline-name p {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.43;
+  text-align: left;
+  color: var(--cds-text-secondary);
+}
+
+/* Sized by eye so they look equally big, and moved left by the space inside the files */
+.timeline-logo {
+  width: auto;
+}
+
+.logo-nyu { height: 34px; }
+.logo-globe { height: 40px; margin-left: -2px; }
+.logo-ibm { height: 40px; margin-left: -4px; }
+.logo-nokia { height: 28px; margin-left: -1px; }
+
+.timeline-roles > li {
+  position: relative;
+  padding: 0 0 4rem 2.5rem;
+}
+
+/* The line, from this dot to the next */
+.timeline-roles > li::before {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  bottom: -1.25rem;
+  left: 7px;
+  width: 1px;
+  background-color: var(--cds-border-strong);
+}
+
+.timeline-org:last-child .timeline-roles > li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-org:last-child .timeline-roles > li:last-child::before {
+  display: none;
+}
+
+.timeline-roles > li::after {
+  content: '';
+  position: absolute;
+  top: calc(1.25rem - 7.5px);
+  left: 0;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--cds-text-primary);
+  border-radius: 50%;
+  background-color: var(--cds-background);
+}
+
+.timeline-roles > .is-current::after {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+.timeline-roles h3 {
+  margin: 0;
+  padding-top: 0.25rem; /* centers its first line on the logo and the dot */
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.33;
+  text-align: left;
+}
+
+.timeline-roles p {
+  max-width: 40rem;
+  margin: 1rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.timeline-roles .timeline-dates {
+  margin-top: 0.25rem;
+  color: var(--cds-text-secondary);
+}
+
+.timeline-roles .view-all {
+  margin-top: 0.25rem;
+}
+
+/* Phones: each logo above its roles, all beside the line */
+@media (width < 672px) {
+  .timeline-org {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    position: relative;
+  }
+
+  .timeline-name {
+    padding-left: 2.5rem;
+  }
+
+  .timeline-org:not(:first-child) .timeline-name::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 7px;
+    width: 1px;
+    height: 7rem;
+    background-color: var(--cds-border-strong);
+  }
+
+  .timeline-roles h3 {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+}
+
+/* A case study, after ibm.com's: a gray opening, then the sections, with links to them that stay in
+   view at the left on wide screens */
+.case-hero {
+  padding: calc(var(--header-height) + 2rem) 0 4rem;
+  background-color: var(--cds-layer);
+}
+
+/* The same height on every case study and story, however long the headline is */
+.case-hero-text {
+  min-height: 20.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.case-page .section-title {
+  margin: 1.5rem 0;
+  text-align: left;
+}
+
+.case-hero-text > p {
+  max-width: 32rem;
+  margin: 0 0 2.5rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.case-hero-text .hero-action {
+  width: auto;
+  min-width: 14rem;
+}
+
+.case-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.breadcrumb-nav {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--cds-text-secondary);
+}
+
+.breadcrumb-nav a {
+  font-size: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.breadcrumb-nav a:hover {
+  color: var(--cds-text-primary);
+  text-decoration: underline;
+}
+
+.breadcrumb-nav [aria-hidden] {
+  margin-inline: 0.25rem;
+}
+
+.breadcrumb-nav [aria-current] {
+  color: var(--cds-text-primary);
+}
+
+/* scripts/index.js marks the section in view */
+.case-toc {
+  position: sticky;
+  top: calc(var(--header-height) + 2rem);
+  margin: 4rem 0;
+}
+
+.case-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-toc a {
+  display: block;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--cds-border-subtle);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cds-text-secondary);
+  text-decoration: none;
+}
+
+.case-toc a:hover,
+.case-toc a[aria-current] {
+  color: var(--cds-text-primary);
+}
+
+.case-toc a[aria-current] {
+  border-color: var(--accent);
+}
+
+.case-section {
+  padding: 4rem 0;
+  scroll-margin-top: var(--header-height);
+  text-align: left;
+}
+
+.case-section + .case-section {
+  border-top: 1px solid var(--cds-border-subtle);
+}
+
+.case-section h2 {
+  max-width: 40rem;
+  margin: 0 0 2rem;
+  font-size: 2.625rem;
   font-weight: 300;
-  color: #ffffff;
+  line-height: 1.2;
+  text-align: left;
+  text-wrap: balance;
+}
+
+.case-section > :is(p, ul:not([class])) {
+  max-width: 40rem;
+  margin: 0 0 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.case-section > ul:not([class]) {
+  padding-left: 1.25rem;
+}
+
+.case-section > ul:not([class]) li + li {
+  margin-top: 0.75rem;
+}
+
+.case-section > :last-child {
+  margin-bottom: 0;
+}
+
+.case-section em {
+  font-style: normal;
+  color: var(--cds-text-secondary);
+}
+
+/* Pictures and video sit in the writeup, as wide as its text */
+.case-section figure {
+  max-width: 40rem;
+  margin: 2.5rem 0;
+}
+
+.case-section figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.43;
+  color: var(--cds-text-secondary);
+}
+
+.case-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin: 0 0 3rem;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.case-stats strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.17;
+  white-space: nowrap;
+}
+
+.case-section dl {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.case-section dl > div {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 2rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--cds-border-subtle);
+}
+
+.case-section dt {
+  font-weight: 400;
+  color: var(--cds-text-secondary);
+}
+
+.case-section dd {
+  margin: 0;
+}
+
+.case-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--cds-border-subtle);
+}
+
+.case-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid var(--cds-border-subtle);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--cds-text-primary);
+  text-decoration: none;
+  transition: background-color 110ms;
+}
+
+.case-links svg {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .case-links a:hover {
+    background-color: var(--cds-layer);
+  }
+}
+
+.case-links a:active {
+  background-color: var(--cds-background-active);
+}
+
+:is(.case-links, .case-toc, .breadcrumb-nav) a:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
+}
+
+@media (width < 1056px) {
+  .case-toc-column {
+    display: none;
+  }
+}
+
+@media (width < 672px) {
+  .case-page .section-title,
+  .case-section h2 {
+    font-size: 2rem;
+  }
+
+  .case-section {
+    padding: 3rem 0;
+  }
+
+  .case-stats,
+  .case-section dl > div {
+    grid-template-columns: 1fr;
+  }
+
+  .case-section dl > div {
+    gap: 0.25rem;
+  }
+
+  .case-links a {
+    padding-inline: 0;
+  }
 }
 
 .card-footer {
   margin-top: auto;
 }
 
-/* Lets the focus ring wrap the logo image */
-#companies a {
-  display: inline-block;
-}
-
-.logo-img {
-  max-width: 150px;
-  height: auto;
-  margin: 0 auto;
-  display: block;
-}
-
-.logo-img-s {
-  max-width: 125px;
-  height: auto;
-  margin: 0 auto;
-  display: block;
-}
-
-/* Hover effects */
-/* .home-cell:hover {
-  transform: scale(1.03);
-  transition: transform 0.3s ease;
-  will-change: transform, box-shadow;
-  box-shadow: 0 0 8px rgba(15, 98, 245, 0.6), 
-              0 0 16px rgba(15, 98, 245, 0.6), 
-              0 0 32px rgba(15, 98, 245, 0.6);
-} */
-
-.project-card {
-  position: relative;
-  z-index: 0;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-/* .project-card:hover {
-  transform: scale(1.03);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-} */
-
-.project-card.bg-image1:hover,
-.project-card.bg-image1:has(.card-link:focus-visible){
-  transform: scale(1.03);
-}
-
-.project-card.bg-image2:hover,
-.project-card.bg-image2:has(.card-link:focus-visible){
-  transform: scale(1.03);
-}
-
-.project-card.bg-image3:hover,
-.project-card.bg-image3:has(.card-link:focus-visible){
-  transform: scale(1.03);
-}
-
-.project-card.bg-image4:hover,
-.project-card.bg-image4:has(.card-link:focus-visible){
-  transform: scale(1.03);
-}
-
-.project-card.bg-image5:hover,
-.project-card.bg-image5:has(.card-link:focus-visible){
-  transform: scale(1.03);
-}
-
-.project-card.bg-image6:hover,
-.project-card.bg-image6:has(.card-link:focus-visible){
-  transform: scale(1.03);
-}
-
-/* Gradient glow on hover, sampled from each card's own background image */
-.project-card::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  z-index: -1;
-  border-radius: 16px;
-  opacity: 0;
-  filter: blur(18px);
-  /* Forces its own compositing layer so Safari doesn't clip the blurred
-     output to the pseudo-element's unblurred box. */
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-}
-
-.project-card:hover::before,
-.project-card:has(.card-link:focus-visible)::before {
-  opacity: 0.85;
-}
-
-.project-card.glow-1::before {
-  background: linear-gradient(135deg, #0393be, #02a485, #0187b5);
-}
-
-.project-card.glow-2::before {
-  background: linear-gradient(135deg, #e704f2, #0266b9, #00686a);
-}
-
-.project-card.glow-3::before {
-  background: linear-gradient(135deg, #00bf91, #008cb0, #000c87);
-}
-
-.project-card.glow-4::before {
-  background: linear-gradient(135deg, #696ffe, #611ccc, #951996);
-}
-
-.project-card.glow-5::before {
-  background: linear-gradient(135deg, #2b0be3, #24b16c, #490971);
-}
-
-.project-card.glow-6::before {
-  background: linear-gradient(135deg, #ee0301, #d77e1c, #1e9c66);
-}
-
 /* --- AI Chat --- */
 
-/* Chat bubble */
-/* Input bar wrapper: anchor point for bubble */
-.home-chat-border-wrapper {
-  position: relative; /* important: overlay is absolute relative to this */
-  z-index: 1; /* above .chat-glass's glass layer and rim, so the chat bubble is on top */
-  /* Shared with #chat-overlay-container below, which insets the reply bubble by the same
-     amount so it lines up with the input field (.floating-chatbar) rather than this wrapper's
-     outer edge. Overridden on phones. */
-  --chat-wrap-pad: 4px;
-  padding: var(--chat-wrap-pad);
-  border-radius: 999px;
-  margin: 0 auto;
-  width: 100%;
-  max-width: 640px;
-}
-
-/* .home-chat-border-wrapper:focus-within {
-  box-shadow: 0 0 0 2px #0f62fe;
-} */
-
-/* Container anchored just above input bar */
-#chat-overlay-container {
-  position: absolute;
-  bottom: 100%;
-  /* Same left and right edges as the input field (the solid gray .floating-chatbar), i.e.
-     inset from the wrapper's edge by its padding. The reply bubble fills this width, which
-     also leaves that padding free at each side for the glow's opening spread. */
-  left: var(--chat-wrap-pad);
-  right: var(--chat-wrap-pad);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-/* Floating bubble */
-.chat-overlay {
-  position: relative;
-  /* background lives on ::after so the .chat-glow element can sit truly behind it */
-  color: #ffffff;
-  padding: 16px 16px;
-  border-radius: 32px;
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  text-align: left;
-  transform: translateY(12px);
-  /* Only the slide is on the bubble. The fade is on its parts (see "Show bubble" below): an
-     opacity below 1 on the bubble makes its glass blur only what's inside the bubble, so at
-     the end of a fade the glass jumped to seeing the page. Deliberately not
-     width/height/padding: the loading pill swaps to the full-width reply instantly when it
-     lands, and transitioning those would turn that into a half-animated stretch (width would
-     animate while height can't, since it goes to `auto`). */
-  transition: transform 0.35s ease;
-  font-size: 0.85rem;
-  box-sizing: border-box;
+/* The chat panel: slides in from the right under the nav bar, like Carbon's header panels. A title,
+   the conversation (which scrolls) and the input at the bottom. */
+.chat-panel {
+  position: fixed;
+  top: calc(var(--header-height) + env(safe-area-inset-top) + 1px);
+  right: 0;
+  bottom: 0;
+  z-index: 99998; /* under the nav bar */
+  display: none;
+  flex-direction: column;
+  width: 26rem;
   max-width: 100%;
-  width: 100%;
-  font-weight: 400;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
+  color: #ffffff;
+  background-color: var(--cds-layer);
+  border-left: 1px solid var(--cds-border-subtle);
+  transform: translateX(100%);
+  transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9), display 240ms allow-discrete;
 }
 
-/* Loading: a small pill around the three dots, centered above the input, with no × (the send
-   button becomes a stop button while loading). It has the reply's 16px padding on the sides,
-   so it hugs the 42px-wide dots (74px wide), and the height of a bubble with one line of text
-   (16px x 2 + 0.85rem x 1.5 = 52.4px). The 32px corner radius is more than half the height,
-   so it clamps to fully round ends. (A 58.4px circle, then a 58.4px-wide pill, were tried
-   first.) */
-.chat-overlay.loading {
-  width: auto;
-  height: calc(32px + 0.85rem * 1.5);
-  padding: 0 16px;
-  justify-content: center;
+.chat-panel.open {
+  display: flex;
+  transform: none;
 }
 
-.chat-overlay.loading .chat-close {
+@starting-style {
+  .chat-panel.open {
+    transform: translateX(100%);
+  }
+}
+
+.chat-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--cds-border-subtle);
+}
+
+.chat-log {
+  position: relative; /* messages' offsetTop counts from here */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-height: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.chat-welcome {
+  margin-top: auto; /* the suggested questions sit just above the input */
+}
+
+.chat-welcome p {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+/* Once there's a conversation */
+.chat-log:has(.chat-message) .chat-welcome {
   display: none;
 }
 
-/* Continuously moving glow behind the bubble, using the chat bar's border-animation palette.
-   Built from real elements, structured like Google AI Mode's glow (verified by inspecting
-   its live CSS): a blurred wrapper > a clipping, rounded box > a spinner that rotates via
-   `transform` > the conic gradient. No animated custom property (@property) involved.
-
-   The blurred wrapper has a 24px transparent margin around the colored shape, so the
-   blur fades out fully *inside* its own bounds: 24px is 2x the 12px peak blur of the
-   reply's opening swell (see revealReply in scripts/index.js), and covers the steady 7px
-   blur with plenty to spare. That way nothing depends on the engine letting a filter
-   render outside its box (Safari appears not to). Visible glow is unchanged: colored
-   shape = bubble + 2px, blurred 7px. */
-.chat-glow {
-  position: absolute;
-  inset: -26px;
-  z-index: -2;
-  pointer-events: none;
-  filter: blur(7px);
+.starter-prompts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
-.chat-glow-clip {
-  position: absolute;
-  inset: 24px;
-  border-radius: 34px; /* bubble's 32px + the 2px the colored shape extends past it */
-  overflow: clip;
-  isolation: isolate;
-  /* The glow's steady brightness (the response state). It lives on this inner layer, not on
-     the blurred .chat-glow wrapper, so the reply's opening swell (see revealReply in
-     scripts/index.js) can rise above it: the wrapper is at full opacity, and blur is linear,
-     so this looks the same as setting 0.8 on the wrapper. */
-  opacity: 0.8;
+.chat-message {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  animation: message-in 240ms ease;
 }
 
-/* Loading only: the glow breathes with the typing dots. The glow laps twice per dot cycle, so
-   in each cycle one pass crosses above the dots while they ripple and the other while they
-   rest. Swelling the glow as the ripple peaks and easing it down as the dots rest makes both
-   passes look intended, without touching the spin speed or the dots. Same 1.4s clock as the
-   dots (DOTS_CYCLE_MS in scripts/index.js), started in the same frame; the peak lands at 45%
-   (630ms, RIPPLE_PEAK_MS), when the three dots are brightest together. (It was at 54%, the
-   middle dot's own peak, which trailed the ripple.) Opacity is animated on this inner clip rather than on the
-   blurred .chat-glow wrapper, so the filtered layer itself isn't what changes. The range is
-   0.36 to 0.8 (the clip's steady 0.8, scaled by 0.45 at the dip): the same brightness as
-   before the steady level moved from the wrapper to this layer. (Two other variants were
-   tried and dropped: a floor equal to the response brightness, and that plus a lighter
-   "bloom" layer at the peak. This deeper dip read best.) */
-.chat-overlay.loading .chat-glow-clip {
-  animation: chat-glow-breathe 1.4s ease-in-out infinite;
+/* The visitor's questions, in a box at the right; AI Raffy's replies are plain text */
+.chat-message.from-visitor {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background-color: #001d6c; /* IBM Blue 90, darker than the buttons */
 }
 
-@keyframes chat-glow-breathe {
-  0%, 100% {
-    opacity: 0.36;
-  }
-  45% {
-    opacity: 1; /* full, like the intro glow's peak (it was 0.8) */
-  }
+.chat-message.is-reply {
+  animation-name: message-in-reply; /* a new name, so it fades up again */
 }
 
-.chat-glow-spin {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 150%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  animation: chat-glow-spin 6s linear infinite;
+/* Room to bring the last question to the top of the panel */
+.chat-message.from-ai:last-child {
+  min-height: calc(100% - 5rem);
 }
 
-
-/* Loading and response are one effect that settles, not two effects that swap:
-   - .chat-glow-arc is the loading look: a sweeping arc with a transparent gap, like the
-     chat input bar's border animation (transparent 0-20%, colors 30-92%, out by 100%).
-   - .chat-glow-color is the ring, painted on top. It uses the *same colors at the same
-     angles* as the arc, with only the gap filled in. It shows while loading too, so loading
-     looks like the chat bar's intro glow: the full ring, spinning fast and breathing with
-     the dots. (It used to be hidden while loading, showing the arc alone, and faded in when
-     the reply landed.)
-   The spin speed eases from fast to slow in scripts/index.js (settleGlow) via the
-   animation's playbackRate, which unlike changing animation-duration doesn't snap the
-   glow to a different angle.
-   Palette: the hero aurora's. Green leads, as it does in the sky: deep green #12a86b and
-   #17b877 and light green #6ff0b4 around violet #7a35e8, lilac #d089ff and white. White sits
-   between lilac and light green: with green on both sides it looked like a gap. (Before the aurora the green and mint were orange #ff9d52
-   and cream #ffd9a8, and before that the purples were blues sampled from the old hero image:
-   #60bae4, #409bd0, #bfe3ff.) The purples are much darker than the blues
-   were, so the glow's seams (where its colors meet near the box's edge) show more, most on
-   one-line replies: kept as a sunburst look. Tried and dropped: brighter violets sampled from
-   the contact card's image (#9b3ef7, #b465fc, #da9efc), purples matched to the blues'
-   brightness (#c58cfd, #b465fc, #e6c9ff), and reshaping the glow (a flush edge, softer or
-   tighter blurs, a color wheel stretched to the box). */
-.chat-glow-arc,
-.chat-glow-color {
-  position: absolute;
-  inset: 0;
-}
-
-.chat-glow-arc {
-  background: conic-gradient(
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0) 20%,
-    #12a86b 30%,
-    #7a35e8 43%,
-    #d089ff 56%,
-    #ffffff 69%,
-    #6ff0b4 82%,
-    #17b877 92%,
-    rgba(0, 0, 0, 0) 100%
-  );
-}
-
-.chat-glow-color {
-  background: conic-gradient(
-    #12a86b 0%,
-    #12a86b 30%,
-    #7a35e8 43%,
-    #d089ff 56%,
-    #ffffff 69%,
-    #6ff0b4 82%,
-    #17b877 92%,
-    #12a86b 100%
-  );
-  transition: opacity 0.9s ease;
-}
-
-
-/* The bubble's panel: liquid glass, the same treatment as the navbar and chat bar
-   (.chat-glass::before), painted above the glow. (It was a solid gray gradient, 38 to 57.) */
-.chat-overlay::after,
-.skills-modal::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  z-index: -1;
-  /* Fades by easing its tint, blur and edges in and out (see "Show bubble" below) */
-  background-color: rgba(58, 58, 58, 0);
-  backdrop-filter: blur(0px) saturate(100%);
-  -webkit-backdrop-filter: blur(0px) saturate(100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0),
-    inset 0 1px 0 rgba(255, 255, 255, 0),
-    inset 0 -1px 0 rgba(255, 255, 255, 0);
-  transition:
-    background-color 0.35s ease,
-    backdrop-filter 0.35s ease,
-    -webkit-backdrop-filter 0.35s ease,
-    box-shadow 0.35s ease;
-  pointer-events: none;
-}
-
-/* The glass at full strength. The tint is the chat bar's color (white 0.06 over
-   rgba(30, 30, 30, 0.45), flattened into one color so it can transition), at 0.6 opacity
-   (the bar's works out to 0.483). (A darker rgba(24, 24, 24, 0.62), 0.5 and 0.65 were tried.) */
-.chat-overlay.show:not(.hide)::after,
-.skills-dialog.show .skills-modal::after {
-  background-color: rgba(58, 58, 58, 0.6);
-  backdrop-filter: blur(4px) saturate(180%);
-  -webkit-backdrop-filter: blur(4px) saturate(180%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* With a see-through panel the glow's filled shape washed the whole interior in color, so it's
-   cut to a ring: its outer 10px (2px outside the bubble, 8px under the glass edge, enough to
-   clear the 34px corners), with the center left clear like the navbar's glass. (A thinner
-   4px ring with a rounded cutout was tried: too dim.) */
-.chat-overlay > .chat-glow .chat-glow-clip,
-.skills-modal > .chat-glow .chat-glow-clip {
-  padding: 10px;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-}
-
-/* Its reflective rim, the same as the navbar's (.home-border-wrapper::before): a 1px ring
-   that shows what's behind it, brightened and saturated. A sibling of the glass layer, not
-   inside it, so its backdrop-filter still sees through. */
-.chat-overlay::before,
-.skills-modal::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  padding: 1px;
-  border-radius: inherit;
-  backdrop-filter: blur(0px) brightness(1) saturate(1);
-  -webkit-backdrop-filter: blur(0px) brightness(1) saturate(1);
-  transition: backdrop-filter 0.35s ease, -webkit-backdrop-filter 0.35s ease;
-  mask:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 20%, #000 80%, rgba(0, 0, 0, 0.25)) intersect,
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  -webkit-mask:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 20%, #000 80%, rgba(0, 0, 0, 0.25)),
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: source-in, xor;
-  pointer-events: none;
-}
-
-.chat-overlay.show:not(.hide)::before,
-.skills-dialog.show .skills-modal::before {
-  backdrop-filter: blur(2px) brightness(1.4) saturate(2);
-  -webkit-backdrop-filter: blur(2px) brightness(1.4) saturate(2);
-}
-
-/* Show bubble (floating up). The bubble slides; its glow, text and × fade, and its glass eases
-   in (above). The bubble itself never goes below full opacity, which would make the glass
-   blur only what's inside the bubble until the fade ended, then jump to seeing the page. */
-.chat-overlay > .chat-glow,
-.chat-overlay > .chat-text,
-.chat-overlay > .chat-close,
-.skills-modal > .chat-glow,
-.skills-modal > .skills-body,
-.skills-modal > .chat-close {
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.chat-overlay.show:not(.hide) > .chat-glow,
-.chat-overlay.show:not(.hide) > .chat-text,
-.chat-overlay.show:not(.hide) > .chat-close,
-.skills-dialog.show .skills-modal > .chat-glow,
-.skills-dialog.show .skills-modal > .skills-body,
-.skills-dialog.show .skills-modal > .chat-close {
-  opacity: 1;
-}
-
-.chat-overlay.show {
-  transform: translateY(0);  
-}
-
-.chat-overlay.hide {  
-  transform: translateY(12px);
-}
-
-/* When a reply lands, the whole bubble (glow, glass and text together) fades up as one, in the
-   same parts as above. (Fading up just the .chat-text inside the already-visible bubble was
-   the earlier version.) */
-@keyframes slideUpNew {
+@keyframes message-in {
   from {
+    opacity: 0;
     transform: translateY(10px);
   }
 }
 
-@keyframes fadeInNew {
+@keyframes message-in-reply {
   from {
     opacity: 0;
+    transform: translateY(10px);
   }
 }
 
-@keyframes glassInNew {
-  from {
-    background-color: rgba(58, 58, 58, 0);
-    backdrop-filter: blur(0px) saturate(100%);
-    -webkit-backdrop-filter: blur(0px) saturate(100%);
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0),
-      inset 0 1px 0 rgba(255, 255, 255, 0),
-      inset 0 -1px 0 rgba(255, 255, 255, 0);
+.chat-scrim {
+  display: none;
+}
+
+/* Phones: the panel fills the screen. It's see-through and stops short of the bottom, with
+   its color on .chat-scrim, which is in the page: a fixed layer that reaches the bottom of the
+   screen turns iOS Safari's bottom bar solid, even after it closes (see .menu-scrim). */
+@media (width < 672px) {
+  .chat-panel {
+    bottom: 16px;
+    width: 100%;
+    background-color: transparent;
+    border-left: 0;
+  }
+
+  .chat-scrim {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: calc(100lvh + 400px); /* top is set to 200px above the view when it opens */
+    z-index: 99997;
+    background-color: var(--cds-layer);
+    transform: translateX(100%);
+    transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9), display 240ms allow-discrete;
+  }
+
+  .chat-scrim.open {
+    display: block;
+    transform: none;
+  }
+
+  @starting-style {
+    .chat-scrim.open {
+      transform: translateX(100%);
+    }
   }
 }
 
-@keyframes rimInNew {
-  from {
-    backdrop-filter: blur(0px) brightness(1) saturate(1);
-    -webkit-backdrop-filter: blur(0px) brightness(1) saturate(1);
+@media (prefers-reduced-motion: reduce) {
+  .chat-panel,
+  .chat-scrim {
+    transition: none;
+  }
+
+  .chat-message {
+    animation: none;
   }
 }
 
-.chat-overlay.reply-in {
-  animation: slideUpNew 0.35s ease;
-}
-
-.chat-overlay.reply-in > .chat-glow,
-.chat-overlay.reply-in > .chat-text,
-.chat-overlay.reply-in > .chat-close {
-  animation: fadeInNew 0.35s ease;
-}
-
-.chat-overlay.reply-in::after {
-  animation: glassInNew 0.35s ease;
-}
-
-.chat-overlay.reply-in::before {
-  animation: rimInNew 0.35s ease;
-}
-
-/* AI response header: a ✦ (it was the memoji) and the name */
-.chat-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-/* An h3 at the site's h3 size */
+/* The favicon's e, in the panel's title */
 .chat-mark {
-  margin: 0;
-  line-height: 1;
-  color: #ffffff;
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
 
-.chat-name {
-  font-weight: 600;
-  font-size: 0.85rem;
-  color: #ffffff;
+.chat-mark-bar {
+  fill: var(--accent);
 }
 
-/* Action buttons under a reply (replyActions in scripts/index.js), links and copy buttons:
-   translucent white pills a shade lighter than the bubble's glass, with no border or rim.
-   (A darker fill, rgba(20, 20, 20, 0.35 / 0.55 / 0.7), was the first version.) */
+/* Action buttons under a reply (replyActions in scripts/index.js), links and copy buttons, and the
+   starter prompts: flat, a shade lighter than the bubble */
 .chat-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 .chat-action {
   display: inline-flex;
   align-items: center;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.1);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  background-color: var(--cds-layer-accent);
   color: #ffffff;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 400; /* the site's buttons' weight (500 was tried) */
   line-height: 1.2;
   text-decoration: none;
   border: none; /* the copy buttons are <button>s */
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 110ms;
 }
 
-.chat-action:hover {
-  background-color: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+/* Only where there's a real hover: phones keep it stuck after a tap */
+@media (hover: hover) {
+  .chat-action:hover {
+    background-color: var(--cds-layer-accent-hover);
+    color: #ffffff;
+  }
 }
 
 /* Pressed: lighter again, a color change only like the site's Bootstrap buttons, so a tap shows
    on phones, where there's no hover (iOS Safari needs the touchstart listener in
    scripts/index.js to apply :active). (A press-in to 0.96 scale was tried.) */
-.chat-action:active,
-.chat-close:active {
-  background-color: rgba(255, 255, 255, 0.22);
+.chat-action:active {
+  background-color: var(--cds-layer-accent-active);
 }
 
 /* Copy buttons: the label and "Copied" share one grid cell, so the button is sized by the
@@ -1574,74 +1845,11 @@ color: #ffffff;
 }
 
 .chat-action:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline: 2px solid var(--cds-focus);
   outline-offset: 2px;
 }
 
-/* The AI disclaimer, at the bottom of each reply */
-.chat-note {
-  margin: 14px 0 0;
-  font-size: 12px;
-  line-height: 1.3;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* Close button inside bubble and the talent model: a 24px circle with the reply action
-   buttons' fill (.chat-action), a shade lighter than the glass, no border */
-.chat-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  font-size: 1.1rem;
-  font-weight: 300;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.chat-close:hover {
-  background-color: rgba(255, 255, 255, 0.16);
-}
-
-/* In the bubble's top-right corner, centered on the ✦ AI Raffy header and as far in from the
-   right as from the top, so it sits evenly in the rounded corner like the talent model's ×
-   and the text below runs the bubble's full width. --chat-close-center is the header's
-   middle: the bubble's 16px padding plus half the ✦ (Bootstrap's h3 size). (It sat beside
-   the text, centered on the bubble's height; then 16px in, tight against the right edge.) */
-.chat-overlay > .chat-close {
-  --chat-close-center: calc(16px + (1.3rem + 0.6vw) / 2);
-  position: absolute;
-  top: calc(var(--chat-close-center) - 12px);
-  right: calc(var(--chat-close-center) - 12px);
-  margin: 0;
-}
-
-@media (min-width: 1200px) {
-  .chat-overlay > .chat-close {
-    --chat-close-center: calc(16px + 1.75rem / 2);
-  }
-}
-
-.chat-overlay > .chat-text {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Keyboard focus: the same white ring as the site's other links and buttons */
-.chat-close:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
-/* Typing dots. The blink cycle (1.4s) and the 0.2s stagger must match DOTS_CYCLE_MS and
-   RIPPLE_PEAK_MS in scripts/index.js, which pace and align the glow's rotation to them. */
+/* Typing dots */
 .typing {
   display: inline-flex;
   align-items: center;
@@ -1657,64 +1865,50 @@ color: #ffffff;
   animation: blink 1.4s infinite;
 }
 
-.typing .dot:nth-child(2) {
+/* One after another, left to right. Counted from the end: a hidden label comes before the dots */
+.typing .dot:nth-last-child(2) {
   animation-delay: 0.2s;
 }
-.typing .dot:nth-child(3) {
+.typing .dot:nth-last-child(1) {
   animation-delay: 0.4s;
 }
 
-/* Each blink glows like a placeholder letter typing in (glow-letter below): white-hot with the
-   chat glow's green and violet light at its peak, cooling through mint as it dims. Light in
-   px to match the letters' em values at 16px (and the input cursor's). The peak stays at 40%. */
 @keyframes blink {
   0%, 80%, 100% {
     opacity: 0.3;
-    background-color: #ffffff;
-    box-shadow: 0 0 4px rgba(184, 255, 220, 0), 0 0 8px rgba(43, 227, 143, 0), 0 0 16px rgba(18, 168, 107, 0);
   }
   40% {
     opacity: 1;
-    background-color: #ffffff;
-    box-shadow: 0 0 4px #ffffff, 0 0 10px #7a35e8, 0 0 18px #2be38f;
-  }
-  60% {
-    opacity: 0.65;
-    background-color: #b8ffdc;
-    box-shadow: 0 0 2px rgba(184, 255, 220, 0.6), 0 0 8px rgba(43, 227, 143, 0.7), 0 0 16px rgba(18, 168, 107, 0.6);
   }
 }
 
-/*  Chat Input Bar  */
+/* Chat input: ibm.com's search field, a flat 48px fill with a line in the accent color under it. It
+   runs to the panel's edges. */
 .floating-chatbar {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 6px;
-  border-radius: 999px;
-  background-color: #121212;
-  /* backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px); */
-  width: 100%;
-  z-index: 1;
+  height: 3rem;
+  background-color: var(--cds-layer-accent);
 }
 
-/* Focused: a 1px white ring with a glow like the input cursor's (white, then the chat glow's
-   green and violet light around it), softer than the cursor's own values: along the whole
-   ring they add up to far more light than on a 2px bar */
-.floating-chatbar:focus-within {
-  box-shadow: 0 0 0 1px #ffffff, 0 0 4px rgba(255, 255, 255, 0.75), 0 0 9px rgba(122, 53, 232, 0.6), 0 0 16px rgba(43, 227, 143, 0.55);
+.floating-chatbar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background-color: var(--accent);
+  pointer-events: none;
 }
 
 #user-input {
   flex: 1;
+  min-width: 0;
   border: none;
   outline: none;
   background: transparent;
   font-size: 1rem;
   font-weight: 300;
-  padding: 0.6rem 0.5rem;
+  padding: 0 1rem;
   color: #ffffff;
 }
 
@@ -1724,11 +1918,10 @@ color: #ffffff;
 
 .placeholder {
   position: absolute;
-  left: 10px;
+  left: 1rem;
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  padding: 4px;
   opacity: 1;
   background: transparent;
   color: #a8a8a8;
@@ -1741,40 +1934,25 @@ color: #ffffff;
   opacity: 0;
 }
 
-/* Letters that type out (the rotating placeholder, one span per letter, delays set in
-   scripts/index.js). Each letter bursts in white-hot with the chat glow's green
-   and violet light around it, then cools through mint to its resting color (--letter-rest)
-   as its light fades. The light is sized in em, so it scales with the text. */
-.placeholder span {
-  --letter-rest: #a8a8a8;
-  animation: glow-letter 700ms ease-out both;
+/* Out of the way quickly once the input is active */
+#user-input:focus ~ .placeholder {
+  transition-duration: 110ms;
 }
 
-@keyframes glow-letter {
-  0% {
+/* Letters that type out (the rotating placeholder, one span per letter, delays set in
+   scripts/index.js), each fading in */
+.placeholder span {
+  animation: type-letter 240ms ease-out both;
+}
+
+@keyframes type-letter {
+  from {
     opacity: 0;
-    color: #ffffff;
-    text-shadow: 0 0 0.25em #ffffff, 0 0 0.625em #7a35e8, 0 0 1.125em #2be38f;
-  }
-  12% {
-    opacity: 1;
-    color: #ffffff;
-    text-shadow: 0 0 0.25em #ffffff, 0 0 0.625em #7a35e8, 0 0 1.125em #2be38f;
-  }
-  45% {
-    color: #b8ffdc;
-    text-shadow: 0 0 0.125em rgba(184, 255, 220, 0.6), 0 0 0.5em rgba(43, 227, 143, 0.7), 0 0 1em rgba(18, 168, 107, 0.6);
-  }
-  100% {
-    opacity: 1;
-    color: var(--letter-rest);
-    text-shadow: 0 0 0.125em rgba(184, 255, 220, 0), 0 0 0.5em rgba(43, 227, 143, 0), 0 0 1em rgba(18, 168, 107, 0);
   }
 }
 
 /* The input's cursor (scripts/index.js hides the native caret and places this one): a thin
-   bar that glows like a placeholder letter at its brightest, white with green and violet
-   light. Steady while it moves, blinking after a pause. */
+   white bar. Steady while it moves, blinking after a pause. */
 #user-input.custom-caret {
   caret-color: transparent;
 }
@@ -1786,9 +1964,7 @@ color: #ffffff;
   width: 2px;
   height: 1.15em;
   font-size: 1rem;
-  border-radius: 1px;
   background: #ffffff;
-  box-shadow: 0 0 4px #ffffff, 0 0 10px #7a35e8, 0 0 18px #2be38f;
   pointer-events: none;
   opacity: 0;
 }
@@ -1815,20 +1991,37 @@ color: #ffffff;
 }
 
 #send-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
   border: none;
-  background: #ffffff;
-  color: #000000;
-  border-radius: 999px;
+  color: #ffffff;
+  background-color: var(--accent);
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 110ms;
 }
 
-/* #send-btn:hover {
-  background-color: #525252;
-} */
+@media (hover: hover) {
+  #send-btn:hover {
+    background-color: color-mix(in srgb, var(--accent) 85%, #000000);
+  }
+}
+
+#send-btn:active {
+  background-color: color-mix(in srgb, var(--accent) 70%, #000000);
+}
+
+#send-btn:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px #000000;
+}
 
 /* The send button doubles as a stop button while a reply is loading (scripts/index.js toggles
-   .is-stop): same white circle, with a square in place of the arrow. */
+   .is-stop): same button, with a square in place of the arrow. */
 #send-btn .icon-stop {
   display: none;
 }
@@ -1841,651 +2034,99 @@ color: #ffffff;
   display: inline;
 }
 
-/* Chat bar intro glow: the chat bubble's glow (.chat-glow, with the same structure, colors,
-   7px blur and transparent margin), played once behind the input by playChatBarGlow in
-   scripts/index.js: the bubble's reply reveal (fast spin settling, a swell to peak 18% in,
-   but with the full ring from the start, see below), then a fade out to nothing instead of
-   the steady glow. It replaced a rotating streak and halo, whose blur rendered faint in
-   Chromium.
-   It's more visible where it bleeds from behind the input than the bubble's, with the same
-   colors (no brightness change, which washed them toward white): its colored shape reaches
-   6px outside the input (the bubble's is 2px), so the 24px margin minus (4px wrapper padding
-   - 6px). That puts full-strength color right at the input's edge and carries the spread
-   further. The same in every browser. Inside the wrapper (z-index 1) it sits behind the input
-   and is drawn over the glass and its rim. */
-.chat-bar-glow {
-  inset: -26px;
+/* The AI disclaimer, under the input */
+.chat-note {
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1.33;
+  color: var(--cds-text-secondary);
 }
 
-.chat-bar-glow .chat-glow-clip {
-  border-radius: 999px;
-  opacity: 0;
-}
-
-/* No CSS spin: playChatBarGlow starts it from script when the intro begins. Switched off
-   once it has faded out. */
-.chat-bar-glow .chat-glow-spin {
-  animation: none;
-}
-
-.chat-bar-glow.done {
-  display: none;
-}
-
-/* The full color ring shows from the first frame: the reply bubble's
-   settled ring (green, violet, lilac, white, light green, all the way around).
-   Unlike a reply, it skips the arc's transparent gap filling in: on the black hero the gap
-   was pure black, and sweeping past at the intro's fast starting spin it read as a stutter. */
-.chat-bar-glow .chat-glow-color,
-.chat-bar-core .chat-glow-color {
-  opacity: 1;
-  transition: none;
-}
-
-/* The intro glow's crisp edge: an unblurred copy of the same glow (same colors, ring, spin and
-   fade, run together by playChatBarGlow), showing as a 1px line just outside the input (inset
-   is the wrapper's padding minus 1px; the input covers the rest). Above the blurred glow,
-   under the input. Its spinner is sized like the glow's, so the two conic gradients line up. */
-.chat-bar-core {
-  position: absolute;
-  inset: calc(var(--chat-wrap-pad) - 1px);
-  z-index: 0;
-  border-radius: 999px;
-  overflow: clip;
-  isolation: isolate;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.chat-bar-core .chat-glow-spin {
-  animation: none; /* started from script, like the glow's */
-}
-
-.chat-bar-core.done {
-  display: none;
-}
-
-/* "Ask AI Raffy" under the Skills and Projects links: the chat bar's intro glow (.chat-bar-glow
-   and .chat-bar-core, played on hover by playIntroGlow in scripts/index.js), sized for the
-   button. The
-   colored shape reaches 3px past the button (the bar's reaches 6px past its input) with a
-   5px blur (7px on the bar), and the crisp line sits 1px outside it (--chat-wrap-pad 0). */
-.ask-ai {
-  --chat-wrap-pad: 0px;
-  position: relative;
-  display: inline-block;
-  isolation: isolate;
-  margin-top: 16px;
-}
-
-.ask-ai .chat-bar-glow {
-  inset: -27px;
-  filter: blur(5px);
-}
-
-/* Above the glow, and solid (the page's black) so the glow shows only around it */
-.ask-ai .btn-secondary {
-  position: relative;
-  z-index: 1;
-  background-color: #000000;
-}
-
-.ask-ai .btn-secondary:hover,
-.ask-ai .btn-secondary:focus-visible {
-  background-color: #ffffff;
-}
-
-/* Pressed: stays solid. The site's .btn:active makes the background inherit (see "Buttons"),
-   which here is transparent, so a click during the glow showed the spinning colors through
-   the button instead of only around its edge. Black, like the other buttons' pressed look. */
-.ask-ai .btn-secondary:active {
-  background-color: #000000 !important;
-}
-
-/* Where an "Ask AI Raffy" reply appears: just under the navbar, over the page, with no frosted
-   layer. Its top and width (the hero chat bubbles') are set when a question is sent; this
-   width is the fallback. */
-.ask-ai-chat {
-  position: fixed;
-  left: 50%;
-  translate: -50% 0;
-  width: min(640px, calc(100% - 32px));
-  z-index: 99998; /* under the navbar (99999) */
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-/* The "Ask AI Raffy" bubbles slide the opposite way to the hero's, since they hang from the
-   navbar: they come down into place and go back up (the hero's rise and sink, 12px, 8px on
-   phones). The fade is the same. */
-.ask-ai-chat .chat-overlay,
-.ask-ai-chat .chat-overlay.hide {
-  transform: translateY(-12px);
-}
-
-.ask-ai-chat .chat-overlay.show:not(.hide) {
-  transform: translateY(0);
-}
-
-@keyframes slideDownNew {
-  from {
-    transform: translateY(-10px);
+@media (width < 672px) {
+  .chat-note {
+    padding-bottom: 0;
   }
-}
-
-.ask-ai-chat .chat-overlay.reply-in {
-  animation: slideDownNew 0.35s ease;
-}
-
-@media (width < 576px) {
-  .ask-ai-chat .chat-overlay,
-  .ask-ai-chat .chat-overlay.hide {
-    transform: translateY(-8px);
-  }
-}
-
-/* A long reply scrolls inside the bubble instead of running off the screen. Replies only: a
-   scrolling box clips what spills past it, which cut the loading dots' glow into a dark
-   rectangle. */
-.ask-ai-chat .chat-overlay:not(.loading) .chat-text {
-  max-height: 60vh;
-  overflow-y: auto;
 }
 
 /* Footer */
-footer {
+.site-footer {
+  padding: 4rem 0;
   background-color: #000000;
-  color: #ffffff;
-  font-size: 0.9rem;
+  border-top: 1px solid var(--cds-border-subtle);
+  text-align: left;
 }
 
-/* "View talent model" is a button (it opens the skills modal) styled like the other links */
-.link-button {
+.footer-logo {
+  display: inline-block;
+  margin: 0 0 3rem -3px; /* the drawing has 3px of its own at the left */
+}
+
+.footer-columns {
+  row-gap: 3rem;
+}
+
+.footer-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.43;
+  text-align: left;
+  color: var(--cds-text-primary);
+}
+
+.footer-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-links :is(a, button) {
+  display: inline-block;
+  padding: 0.375rem 0;
+  border: 0;
   background: none;
-  border: 0;
-  padding: 0;
   font: inherit;
-  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.43;
+  text-align: left;
+  color: var(--cds-text-secondary);
+  text-decoration: none;
 }
 
-/* Its info icon, raised so its center meets the middle of the capital letters (it sat 0.1em
-   below them) */
-.link-button svg {
-  position: relative;
-  top: -0.1em;
+@media (hover: hover) {
+  .footer-links :is(a, button):hover {
+    color: var(--cds-text-primary);
+    text-decoration: underline;
+  }
 }
 
-/* Skills profile modal (#skills-dialog). A <dialog> opened with show(), with Esc, the page
-   behind made inert and focus handled in scripts/index.js (see openSkills for why not
-   showModal()). The dialog itself is a transparent
-   full-screen layer that dims the page and centers the panel; the panel (.skills-modal) is
-   framed like the chat bubble: the same .chat-glow markup and classes behind it, the same
-   liquid glass panel and the same ×. Its glow plays the reply bubble's opening (swell,
-   ring fading in, spin easing down; see openSkills in scripts/index.js), then keeps
-   spinning like the bubble's. */
-html.skills-open {
-  overflow: hidden; /* no page scroll behind the modal */
+.site-footer :is(a, button):focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 2px;
 }
 
-.skills-dialog {
-  position: fixed;
-  /* Stops 16px short of every screen edge, and is transparent: iOS Safari paints its status
-     bar and bottom toolbar solid black whenever a fixed layer reaches the screen's edge,
-     whatever its background (a color, a gradient, or none). The dim and blur are on
-     .skills-scrim instead, which is in the page rather than fixed, so Safari shows it under
-     the bars like the hero's frost. (Checked in the iOS 26.4 simulator.) */
-  inset: 16px;
-  /* Opened with show(), not showModal() (see openSkills in scripts/index.js), so it's not in
-     the browser's top layer and sits above the floating navbar (99999) and the scrim itself */
-  z-index: 100001;
-  width: auto;
-  height: auto;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #ffffff;
-  overflow: visible; /* the panel fills it, so its glow spills past its edges */
-}
-
-.skills-dialog[open] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* The dim and blur behind the modal: the hero's chat-active frost
-   (.home-overlay.chat-active::before), over the whole visible page, navbar included. It's
-   positioned in the page (absolute) and placed over the visible area, plus a margin, when the
-   modal opens (see openSkills), not fixed (see .skills-dialog). Fades the same way as the
-   hero's: the background alpha and blur radius transition, not opacity (unreliable on
-   backdrop-filter in Safari). */
-.skills-scrim {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: calc(100lvh + 400px); /* top is set to 200px above the view when it opens */
-  z-index: 100000;
-  display: none;
-  background-color: rgba(0, 0, 0, 0);
-  -webkit-backdrop-filter: blur(0px);
-  backdrop-filter: blur(0px);
-  transition:
-    background-color 0.35s ease,
-    -webkit-backdrop-filter 0.35s ease,
-    backdrop-filter 0.35s ease;
-}
-
-.skills-scrim.open {
-  display: block;
-}
-
-.skills-scrim.show {
-  background-color: rgba(0, 0, 0, 0.5);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-
-.skills-modal {
-  position: relative;
-  display: flex;
-  width: min(960px, 100%);
-  max-height: 100%;
-  border-radius: 32px;
-  /* Slides like the bubble; its glass, glow, content and × fade in with the bubble's rules
-     (.chat-overlay::after and the ones after it), never the panel's own opacity */
-  transform: translateY(12px);
-  transition: transform 0.35s ease;
-}
-
-.skills-dialog.show .skills-modal {
-  transform: translateY(0);
-}
-
-/* The bubble's spinner is 150% of its width, enough for a wide, short bubble. The panel is
-   much taller, so its spinner is sized to the clip's diagonal: just enough to cover the
-   corners at every angle (a conic gradient's colors depend only on the angle, so the size
-   doesn't change how the glow looks). The clip is a size container so the spinner can read
-   its width and height (cqw/cqh). A flat 300% of the width was tried first: on a wide panel
-   that's a ~2,500px blurred layer, which iPad and landscape iPhone Safari leaked out of the
-   clip as blurred bands above and below the panel. The mask is the same Safari overflow-clip
-   fix as the XP cards; the glow ring's mask (with the bubble's) now does that job. */
-.skills-modal .chat-glow-clip {
-  container-type: size;
-}
-
-.skills-modal .chat-glow-spin {
-  width: 300%; /* fallback where hypot() isn't supported */
-  width: hypot(100cqw, 100cqh);
-}
-
-/* Before the opening: the ring is hidden, so it fades in as on a landing reply */
-.skills-modal.glow-intro .chat-glow-color {
-  opacity: 0;
-}
-
-.skills-close {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  z-index: 1;
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-/* Scrolls inside the panel when the viewport is short, so the glow (outside it) isn't clipped */
-.skills-body {
-  width: 100%;
-  overflow-y: auto;
-  padding: 40px;
-  border-radius: inherit;
-}
-
-/* It takes focus when the modal opens (autofocus) so the × doesn't; no ring for that */
-.skills-body:focus {
-  outline: none;
-}
-
-/* Plain text label above the title (an outlined pill was tried first) */
-.skills-eyebrow {
-  margin: 0 0 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.skills-title {
-  margin: 0 0 32px;
-  font-size: clamp(1.8rem, 4.5vw, 3rem);
-  font-weight: 600;
-  line-height: 1.05;
-}
-
-.skills-layout {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 32px;
-  align-items: center;
-}
-
-/* I / T / M, with M (the current one) outlined */
-.shape-legend {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.shape-legend li {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 14px;
-  border: 1px solid transparent;
-  border-radius: 16px;
-}
-
-.shape-legend li.current {
-  border-color: #ffffff;
-}
-
-.shape-legend strong {
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.shape-legend span {
-  font-size: 0.85rem;
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-/* The M: pillar | bridge | pillar | bridge | pillar. The outer pillars run the full height;
-   the center one starts lower (the first row is just space), so the bridges slope down into
-   it (the M's middle V). The bridges' label sits in a last row under the M. */
-.m-shape {
-  display: grid;
-  grid-template-columns: 1fr 0.45fr 1fr 0.45fr 1fr;
-  grid-template-rows: 88px minmax(292px, 1fr) auto;
-}
-
-.m-pillar {
-  position: relative;
-  z-index: 1; /* above the bridges */
-  padding: 40px 8px 24px;
-  border-radius: 20px;
-  /* Glass tiles on the glass panel: a soft white tint, lighter at the top, with the panel's
-     thin bright edge (they were solid black with a hard 6px white offset shadow) */
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+/* The AI and data disclaimer above the footer: centered between two lines as wide as its text */
+.disclaimer {
+  width: fit-content;
+  margin: 0 auto 3rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--cds-border-subtle);
+  font-size: 0.75rem;
+  line-height: 1.33;
   text-align: center;
-}
-
-.m-pillar-left {
-  grid-column: 1;
-  grid-row: 1 / 3;
-}
-
-.m-pillar-center {
-  grid-column: 3;
-  grid-row: 2;
-  padding-top: 24px;
-}
-
-.m-pillar-right {
-  grid-column: 5;
-  grid-row: 1 / 3;
-}
-
-.m-pillar h3 {
-  margin: 0 0 20px;
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-
-.m-pillar ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: 0.95rem;
-  font-weight: 300;
-  line-height: 1.4;
-}
-
-/* Each bridge fills its gap column and slopes from high on the outer pillar to low on the
-   center one. Filled with the chat glow's colors, green at the outer pillars to violet at
-   the center one (they were a flat white 0.16). */
-.m-bridge {
-  grid-row: 1 / 3;
-}
-
-.m-bridge-left {
-  grid-column: 2;
-  background: linear-gradient(to right, rgba(43, 227, 143, 0.4), rgba(122, 53, 232, 0.5));
-  clip-path: polygon(0 4%, 100% 50%, 100% 92%, 0 44%);
-}
-
-.m-bridge-right {
-  grid-column: 4;
-  background: linear-gradient(to left, rgba(43, 227, 143, 0.4), rgba(122, 53, 232, 0.5));
-  clip-path: polygon(0 50%, 100% 4%, 100% 44%, 0 92%);
-}
-
-.m-bridge-label {
-  grid-column: 1 / 6;
-  grid-row: 3;
-  margin: 0;
-  padding: 20px 0 0;
-  text-align: center;
-  font-size: 0.95rem;
-  font-weight: 300;
-  line-height: 1.3;
-  text-wrap: balance; /* on phones it takes two lines: keep them even, not "as bridges" alone */
-}
-
-.skills-credit {
-  margin: 32px 0 0;
-  font-size: 0.8rem;
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* Below laptop width the legend moves above the M as a row, so the pillars are wide enough
-   for their longest words (beside the legend on an iPad, "Experimentation" had to break) */
-@media (width < 992px) {
-  .skills-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .shape-legend {
-    flex-direction: row;
-    gap: 8px;
-  }
-
-  .shape-legend li {
-    flex: 1;
-    padding: 8px 10px;
-  }
-}
-
-/* Phones: tighter panel and a smaller M so three pillars fit side by side */
-@media (width < 576px) {
-  .skills-close {
-    top: 14px;
-    right: 14px;
-  }
-
-  .skills-body {
-    padding: 28px 16px 24px;
-  }
-
-  .skills-title {
-    text-align: left; /* phones center h2s site-wide */
-    margin-bottom: 20px;
-    font-size: 1.6rem;
-    padding-right: 24px; /* clear of the × */
-  }
-
-  .shape-legend li {
-    padding: 6px 8px;
-    border-radius: 12px;
-  }
-
-  .shape-legend strong {
-    font-size: 0.85rem;
-  }
-
-  .shape-legend span {
-    font-size: 0.7rem;
-  }
-
-  .m-shape {
-    grid-template-columns: 1fr 0.2fr 1fr 0.2fr 1fr;
-    grid-template-rows: 64px minmax(216px, 1fr) auto;
-  }
-
-  .m-pillar {
-    padding: 28px 4px 16px;
-    border-radius: 14px;
-  }
-
-  .m-pillar-center {
-    padding-top: 16px;
-  }
-
-  .m-pillar h3 {
-    margin-bottom: 12px;
-    font-size: 0.8rem;
-  }
-
-  .m-pillar ul,
-  .m-bridge-label {
-    font-size: 0.7rem;
-  }
-
-  .m-bridge-label {
-    padding-top: 14px;
-  }
-
-  .skills-credit {
-    margin-top: 20px;
-    font-size: 0.7rem;
-  }
+  text-wrap: balance;
+  color: var(--cds-text-secondary);
 }
 
 /* Responsive CSS */
 
-@media (width < 576px) {
-
-  .floating-navbar {
-    padding: 4px 4px; /* reduced navbar padding on mobile */
-    gap: 0.05rem;
-  }
-
-  .floating-navbar a {
-    font-size: 0.8rem; /* reduced font size on mobile */
-  }
-
-  .home-border-wrapper::before {
-    inset: 3px; /* matches the wrapper's mobile padding */
-  }
-
-  .home-border-wrapper {
-    padding: 3px; 
-    width: 95vw;  
-    max-width: none; 
-    min-width: unset; 
-  }
+@media (width < 672px) {
 
   /* .home-cell{
     border-top-left-radius: 36px;
     border-top-right-radius: 36px;
   } */
-
-  .home-overlay {
-    padding: 12px 12px;
-  }
-
-  .mobile-p{
-  font-size: 12px;
-  }
-  
-  .chat-glass {
-    padding: 4px;
-    width: 94vw;
-  }
-
-  /* Clear of Safari's toolbar below and the stacked starter prompts above (it was 120px) */
-  .hero-stats {
-    bottom: 88px;
-  }
-
-  #chat{
-  scroll-margin-top: 240px;
-  }
-
-  h2.ai-welcome{
-  font-weight: 400;
-  }
-
-  .mission-title h1{
-  font-size: 40px;
-  text-align: center;
-  }
-
-  .mission-statement h3{
-  font-size: 22px;
-  text-align: center;
-  }
-
-  .project-card,
-  .project-card.bg-image1,
-  .project-card.bg-image2,
-  .project-card.bg-image3,
-  .project-card.bg-image4,
-  .project-card.bg-image5,
-  .project-card.bg-image6 {
-    height: 100%;
-    min-height: 240px;
-  }
-
-  .xp1-card h1,
-  .xp2-card h1,
-  .xp3-card h1{
-    font-size: 40px;
-  }
-
-  .home-chat-border-wrapper {
-    position: relative;
-    --chat-wrap-pad: 3px;
-    padding: var(--chat-wrap-pad);
-    /* width: inherit;   */
-    max-width: none;
-    min-width: unset;
-  }
-
-  .chat-bar-glow {
-    inset: -27px; /* 6px outside the input with the phones' 3px wrapper padding */
-  }
-
-  #user-input {
-    font-size: 16px;
-    padding: 0.35rem 0.4rem;
-  }
-
-  .placeholder {
-    font-size: 16px;
-    padding: 0px;
-  }
-
-  #send-btn {
-    padding: 0.2rem 0.45rem;
-  }
 
   .typing .dot {
   width: 8px;
@@ -2493,135 +2134,20 @@ html.skills-open {
   margin: 0 3px;
   }
 
-  .floating-chatbar {
-    gap: 0.05rem;
-    padding: 4px 4px;
-  }
-
-  #chat-overlay-container {
-    z-index: 10000; /* ensure overlay is above the wrapper */
-  }
-  .chat-overlay {
-    /* padding: 16px 16px; */
-    transform: translateY(8px);
-  }
-  .chat-overlay.show {
-    transform: translateY(0);
-  }
-  /* Restate the fade-down here: the .show above comes later than the base .hide rule, so
-     without this the close/stop only fades out on phones and never slides down */
-  .chat-overlay.hide {
-    transform: translateY(8px);
-  }
-
   h2{
     text-align: center;
   }
 
-  .card-content h2{
+
+  /* Lined up with the cards under them, which are left-aligned */
+  .section-title{
     text-align: left;
   }
 
-  p.subtitle{
-    text-align: center;
-  }
-
-  p.disclaimer{
-    font-size: 12px;
-  }
-
-  .link-centered{
-    text-align: center;
-  }
-
-  #companies h1{
-  font-weight: 400;
-  }
-
-  #companies p{
-  font-weight: 400;
-  font-size: 16px;
-  }
-
-  .contact-cell{
-    height: 480px;
-  }
-
-  .mobile-br{
-    display: inline;
-  }
-
 }
 
-@media (576px <= width < 768px){
-  
-  .home-overlay {
-    padding: 8px 8px;
-  }
+@media(1056px <= width < 1312px){
 
-  .mission-title h1{
-  font-size: 40px;
-  text-align: center;
-  }
-
-  .mission-statement h3{
-  font-size: 22px;
-  text-align: center;
-  }
-  
-  .project-card,
-  .project-card.bg-image1,
-  .project-card.bg-image2,
-  .project-card.bg-image3,
-  .project-card.bg-image4,
-  .project-card.bg-image5,
-  .project-card.bg-image6 {
-    height: 100%;
-    min-height: 240px;
-  }
-  
-  h2{
-    text-align: center;
-  }
-
-  .card-content h2{
-    text-align: left;
-  }
-
-  p.subtitle{
-    text-align: center;
-  }
-
-  .link-centered{
-    text-align: center;
-  }
-
-  #mission .mobile-br{
-    display: inline;
-  }
-
-}
-
-@media(768px <= width < 992px){
-  .project-card,
-  .project-card.bg-image1,
-  .project-card.bg-image2,
-  .project-card.bg-image3,
-  .project-card.bg-image4,
-  .project-card.bg-image5,
-  .project-card.bg-image6 {
-    height: 100%;
-    min-height: 240px;
-  }
-
-  #mission .mobile-br{
-    display: inline;
-  }
-
-}
-
-@media(992px <= width <= 1366px){
-  
   p{
     font-size: 14px;
   }
@@ -2630,54 +2156,9 @@ html.skills-open {
     font-size: 14px;
   }
 
-  .card-content h2{
-    font-size: 24px;
-  }
-
-  #mission .mobile-br{
-    display: inline;
-  }
-
-}
-
-/* Short phones: the stacked starter prompts reach the scroll arrow's spot, so it steps aside */
-@media (width < 576px) and (height < 700px) {
-  .hero-stats {
-    display: none;
-  }
 }
 
 @media (height <= 500px) {
-   
-  .home-cell {
-    height: auto;
-    min-height: 160vh;
-  }
-
-  /* The hero is taller than the screen here (160vh): center the name and chat bar in the part
-     that shows first, a little low to clear the navbar */
-  .home-overlay {
-    padding-bottom: 52vh;
-  }
-
-  #chat{
-  scroll-margin-top: 112px;
-  }
-
-  /* .chat-glass {
-    padding: 0.5rem;
-    border-radius: 16px;
-  } */
-
-  /* .chat-glass h5 {
-    font-size: 14px;
-  } */
-
-  .xp1-card h1,
-  .xp2-card h1,
-  .xp3-card h1{
-    font-size: 40px;
-  }
 
   h3 {
     font-size: 20px;
@@ -2689,21 +2170,6 @@ html.skills-open {
 
   a{
     font-size: 16px;
-  }
-
-  /* .chat-glass p {
-    font-size: 16px;
-  } */
-
-  .project-card,
-  .project-card.bg-image1,
-  .project-card.bg-image2,
-  .project-card.bg-image3,
-  .project-card.bg-image4,
-  .project-card.bg-image5,
-  .project-card.bg-image6 {
-   height: 100%;
-   min-height: 240px;
   }
 
 }
