@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<!-- The nav bar, chat and footer are the same as in the homepage's index.html: change both. The contact
+     card is on the homepage only -->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000">
+  <meta property="og:image" content="https://raffyorbe.com/images/raffyorbe-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://raffyorbe.com/case-studies/nyu-transfer-credit/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Giving transfer students a clearer path to credit – Raffy Orbe" />
+  <meta property="og:description" content="How one connected Airtable system takes over from a spreadsheet for every student" />
+
+  <meta name="description" content="How one connected Airtable system takes over from a spreadsheet for every student" />
+  <title>Giving transfer students a clearer path to credit – Raffy Orbe</title>
+  <link rel="canonical" href="https://raffyorbe.com/case-studies/nyu-transfer-credit/" />
+
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/raffyorbe-icon-square-gray90-96.png" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/images/raffyorbe-icon-square-gray90.svg" />
+  <link rel="apple-touch-icon" href="/images/raffyorbe-icon-square-180.png" />
+
+  <!-- Font Styles -->
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..600&display=swap" rel="stylesheet" />
+
+  <!-- Carbon's 2x grid (the layout) -->
+  <link href="/styles/vendor/carbon-grid.css?v=2027-01-02zzx" rel="stylesheet" />
+
+  <!-- Custom Styles. The ?v= stamp (also on scripts/index.js below) makes browsers fetch fresh
+       files after a deploy instead of a cached copy (GitHub Pages caches for 10 minutes). Bump
+       them on every page whenever the CSS or JS changes. -->
+  <link rel="stylesheet" href="/styles/index.css?v=2027-01-02zzx" />
+</head>
+
+<body class="child-page">
+  <!-- Nav bar: Carbon's UI shell header, in plain HTML so the links work without IBM's CDN -->
+  <header class="site-header">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="site-header-bar cds--grid">
+      <!-- Phones only: opens the links below as Carbon's side menu -->
+      <button type="button" class="menu-button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="menu-icon-open" viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M2 14.8H18V16H2zM2 11.2H18V12.4H2zM2 7.6H18V8.8H2zM2 4H18V5.2H2z"/></svg>
+        <svg class="menu-icon-close" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg>
+      </button>
+      <a class="site-logo" href="/" aria-label="Raffy Orbe, home">
+        <svg class="logo" viewBox="0 -820 5228 990" aria-hidden="true">
+          <defs>
+            <clipPath id="logo-left"><path d="M-4000-900H2727L2179 200H-4000z"/></clipPath>
+            <clipPath id="logo-right"><path d="M2727-900H9000V200H2179z"/></clipPath>
+          </defs>
+          <g id="logo-art">
+          <g class="logo-shift"><g clip-path="url(#logo-left)"><g class="logo-unshift"><g class="logo-raffy">
+            <path transform="translate(60.0 0) scale(0.5 -0.5)" d="M152 0Q152 0 152.0 0.0Q152 0 152 0V1432Q152 1432 152.0 1432.0Q152 1432 152 1432H689Q889 1432 1030.0 1307.5Q1171 1183 1171 982Q1171 787 1034.5 661.5Q898 536 677 536H269V740H666Q763 740 833.0 805.0Q903 870 903 972Q903 1064 836.0 1128.0Q769 1192 676 1192H418V0Q418 0 418.0 0.0Q418 0 418 0ZM944 0Q944 0 944.0 0.0Q944 0 944 0L519 647L804 657L1258 0Q1258 0 1258.0 0.0Q1258 0 1258 0Z"/>
+            <path d="M957.0 17.0Q853.0 17.0 785.0 -58.25Q717.0 -133.5 717.0 -255.5Q717.0 -376.5 786.5 -452.75Q856.0 -529.0 962.0 -529.0Q1013.5 -529.0 1056.75 -506.75Q1100.0 -484.5 1121.5 -449.0H1124.5V-512.5H1256.0V0.0H1129.0V-66.5H1126.0Q1102.5 -28.5 1057.25 -5.75Q1012.0 17.0 957.0 17.0ZM987.0 -95.0Q1047.0 -95.0 1087.5 -140.5Q1128.0 -186.0 1128.0 -256.5Q1128.0 -327.5 1087.25 -372.0Q1046.5 -416.5 987.0 -416.5Q928.0 -416.5 887.0 -372.0Q846.0 -327.5 846.0 -256.0Q846.0 -186.0 886.5 -140.5Q927.0 -95.0 987.0 -95.0Z"/>
+            <path transform="translate(1309.0 0) scale(0.5 -0.5)" d="M51 817Q51 817 51.0 817.0Q51 817 51 817V1025Q51 1025 51.0 1025.0Q51 1025 51 1025H713Q713 1025 713.0 1025.0Q713 1025 713 1025V817Q713 817 713.0 817.0Q713 817 713 817ZM216 0Q216 0 216.0 0.0Q216 0 216 0V1125Q216 1279 313.5 1372.0Q411 1465 575 1465Q620 1465 662.0 1459.0Q704 1453 748 1442Q748 1442 748.0 1442.0Q748 1442 748 1442V1228Q748 1228 748.0 1228.0Q748 1228 748 1228Q713 1238 681.5 1243.0Q650 1248 619 1248Q559 1248 520.0 1212.5Q481 1177 481 1111V955V912V0Q481 0 481.0 0.0Q481 0 481 0Z"/>
+            <path transform="translate(1687.0 0) scale(0.5 -0.5)" d="M51 817Q51 817 51.0 817.0Q51 817 51 817V1025Q51 1025 51.0 1025.0Q51 1025 51 1025H713Q713 1025 713.0 1025.0Q713 1025 713 1025V817Q713 817 713.0 817.0Q713 817 713 817ZM216 0Q216 0 216.0 0.0Q216 0 216 0V1125Q216 1279 313.5 1372.0Q411 1465 575 1465Q620 1465 662.0 1459.0Q704 1453 748 1442Q748 1442 748.0 1442.0Q748 1442 748 1442V1228Q748 1228 748.0 1228.0Q748 1228 748 1228Q713 1238 681.5 1243.0Q650 1248 619 1248Q559 1248 520.0 1212.5Q481 1177 481 1111V955V912V0Q481 0 481.0 0.0Q481 0 481 0Z"/>
+            <path d="M2077 -512h146L2285 -375L2208 -221Z"/>
+          </g></g></g></g>
+          <g class="logo-shift"><g clip-path="url(#logo-right)"><g class="logo-unshift"><g class="logo-orbe">
+            <path transform="translate(2746.1 0) scale(0.5 -0.5)" d="M818 -34Q509 -34 292.5 177.0Q76 388 76 718Q76 1048 293.5 1257.0Q511 1466 817 1466Q1123 1466 1340.5 1256.0Q1558 1046 1558 718Q1558 392 1342.0 179.0Q1126 -34 818 -34ZM817 224Q1019 224 1154.5 364.0Q1290 504 1290 718Q1290 934 1153.5 1071.0Q1017 1208 817 1208Q618 1208 481.5 1070.0Q345 932 345 718Q345 503 480.5 363.5Q616 224 817 224Z"/>
+            <path transform="translate(3555.6 0) scale(0.5 -0.5)" d="M123 0Q123 0 123.0 0.0Q123 0 123 0V1025Q123 1025 123.0 1025.0Q123 1025 123 1025H376Q376 1025 376.0 1025.0Q376 1025 376 1025V833L346 866H383Q411 950 493.0 1004.5Q575 1059 666 1059Q693 1059 722.5 1054.5Q752 1050 798 1034Q798 1034 798.0 1034.0Q798 1034 798 1034V781Q798 781 798.0 781.0Q798 781 798 781Q735 803 699.5 810.0Q664 817 634 817Q528 817 458.0 738.5Q388 660 388 541V0Q388 0 388.0 0.0Q388 0 388 0Z"/>
+            <path transform="translate(3963.6 0) scale(0.5 -0.5)" d="M720 -34Q613 -34 524.0 12.5Q435 59 383 135H316L376 201V0Q376 0 376.0 0.0Q376 0 376 0H123Q123 0 123.0 0.0Q123 0 123 0V1432Q123 1432 123.0 1432.0Q123 1432 123 1432H388Q388 1432 388.0 1432.0Q388 1432 388 1432V899H394Q445 972 532.5 1015.5Q620 1059 723 1059Q931 1059 1067.0 909.5Q1203 760 1203 517Q1203 276 1066.5 121.0Q930 -34 720 -34ZM663 191Q783 191 863.5 282.0Q944 373 944 515Q944 656 862.5 745.0Q781 834 663 834Q544 834 462.0 745.5Q380 657 380 515Q380 373 461.5 282.0Q543 191 663 191Z"/>
+            <path d="M4877.84912109375 -218.21592712402344H4621.45068359375Q4619.59423828125 -236.298095703125 4619.59423828125 -255.5Q4619.59423828125 -374.0 4693.09423828125 -451.25Q4766.59423828125 -528.5 4884.59423828125 -528.5Q4994.09423828125 -528.5 5065.09423828125 -456.0Q5136.09423828125 -383.5 5136.09423828125 -263.5Q5136.09423828125 -251.5 5135.34423828125 -242.5Q5134.59423828125 -233.5 5132.09423828125 -218.5L4877.84912109375 -218.21592712402344ZM4755.93310546875 -317.5H5007.09423828125Q5001.09423828125 -363.5 4969.34423828125 -393.5Q4937.59423828125 -423.5 4884.59423828125 -423.5Q4824.59423828125 -423.5 4787.09423828125 -380.0Q4765.01220703125 -354.38458251953125 4755.93310546875 -317.5Z"/>
+          </g></g></g></g>
+          <g class="logo-shift"><g class="logo-accent" transform="translate(77.6 0)"><path d="M2485 -716h146L2274 0h-146Z"/></g></g>
+          <g class="logo-bar logo-accent"><rect x="4620" y="-122" width="516" height="122"/></g>
+          </g>
+        </svg>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="/case-studies/" aria-current="true">Case Studies</a>
+        <a href="/stories/">Stories</a>
+        <a href="/for-recruiters/">For Recruiters</a>
+      </nav>
+      <!-- LinkedIn, book a call, then the chat in the corner. On phones the first two are in the menu -->
+      <div class="site-actions">
+        <a class="site-action" href="https://www.linkedin.com/in/raffyorbe" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn" title="Connect on LinkedIn">
+          <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M26.2,4H5.8C4.8,4,4,4.8,4,5.7v20.5c0,0.9,0.8,1.7,1.8,1.7h20.4c1,0,1.8-0.8,1.8-1.7V5.7C28,4.8,27.2,4,26.2,4z M11.1,24.4 H7.6V13h3.5V24.4z M9.4,11.4c-1.1,0-2.1-0.9-2.1-2.1c0-1.2,0.9-2.1,2.1-2.1c1.1,0,2.1,0.9,2.1,2.1S10.5,11.4,9.4,11.4z M24.5,24.3 H21v-5.6c0-1.3,0-3.1-1.9-3.1c-1.9,0-2.1,1.5-2.1,2.9v5.7h-3.5V13h3.3v1.5h0.1c0.5-0.9,1.7-1.9,3.4-1.9c3.6,0,4.3,2.4,4.3,5.5V24.3z"/></svg>
+        </a>
+        <a class="site-action" href="https://calendar.app.google/d1XBb6AurgZmydEG9" target="_blank" rel="noopener noreferrer" aria-label="Book a call" title="Book a call">
+          <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"/></svg>
+        </a>
+        <!-- Opens the chat (#chat-panel), as on ibm.com: their masthead's chat icon -->
+        <button type="button" class="chat-button" aria-label="Ask AI Raffy" title="Ask AI Raffy" aria-expanded="false" aria-controls="chat-panel">
+          <svg class="chat-icon-open" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.74 30 16 29l4-7h6a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9v2H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-4.84Z"/><path d="M8 10H24V12H8zM8 16H18V18H8z"/></svg>
+          <svg class="chat-icon-close" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AI Raffy: slides in from the right, under the nav bar. scripts/index.js runs it -->
+  <div class="chat-panel" id="chat-panel" role="dialog" aria-label="Chat with AI Raffy">
+    <div class="chat-header">
+      <h2 class="chat-title">
+        <!-- The favicon's e -->
+        <svg class="chat-mark" viewBox="4542 -528.5 516.5 528.5" fill="currentColor" aria-hidden="true">
+          <path d="M4800.2548828125 -218.21592712402344H4543.8564453125Q4542.0 -236.298095703125 4542.0 -255.5Q4542.0 -374.0 4615.5 -451.25Q4689.0 -528.5 4807.0 -528.5Q4916.5 -528.5 4987.5 -456.0Q5058.5 -383.5 5058.5 -263.5Q5058.5 -251.5 5057.75 -242.5Q5057.0 -233.5 5054.5 -218.5L4800.2548828125 -218.21592712402344ZM4678.3388671875 -317.5H4929.5Q4923.5 -363.5 4891.75 -393.5Q4860.0 -423.5 4807.0 -423.5Q4747.0 -423.5 4709.5 -380.0Q4687.41796875 -354.38458251953125 4678.3388671875 -317.5Z"/><rect class="chat-mark-bar" x="4542" y="-122" width="516" height="122"/>
+        </svg>
+        AI Raffy
+      </h2>
+      <!-- Shown once there is a conversation -->
+      <button type="button" class="restart-chat" aria-label="Restart conversation" title="Restart conversation">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13,9c0,2.8-2.2,5-5,5s-5-2.2-5-5s2.2-5,5-5h3.1L9.3,5.8L10,6.5l3-3l-3-3L9.3,1.2L11.1,3H8C4.7,3,2,5.7,2,9s2.7,6,6,6s6-2.7,6-6H13z"/></svg>
+      </button>
+      <!-- Carbon's AI label: what the AI is for, and its model (set in server/server.js) -->
+      <div class="ai-label">
+        <button type="button" class="ai-label-button" aria-label="About this AI" aria-expanded="false" aria-controls="ai-explained">AI</button>
+        <div aria-live="polite">
+          <div class="ai-explained" id="ai-explained" hidden>
+            <div class="ai-explained-text">
+              <p class="ai-explained-label">AI explained</p>
+              <h3>AI Raffy</h3>
+              <p>AI Raffy is designed to answer questions about my work, projects and career. It replies using notes and instructions I wrote, and it doesn’t search the web.</p>
+              <dl>
+                <dt>Data privacy</dt>
+                <dd>Your questions are sent to OpenAI to write each reply, so leave out anything private.</dd>
+              </dl>
+              <dl class="ai-explained-model">
+                <dt>Model</dt>
+                <dd>OpenAI GPT-6 Luna</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-log" role="log" tabindex="-1">
+      <!-- Until the first question. Each prompt sends its text as a question -->
+      <div class="chat-welcome">
+        <p>Choose an option or ask a question:</p>
+        <div class="starter-prompts" role="group" aria-label="Suggested questions">
+          <button type="button" class="chat-action starter-prompt">Tell me about yourself</button>
+          <button type="button" class="chat-action starter-prompt">What have you automated?</button>
+          <button type="button" class="chat-action starter-prompt">What’s your work’s impact?</button>
+        </div>
+      </div>
+    </div>
+    <div class="chat-composer">
+      <div class="floating-chatbar">
+        <input type="text" id="user-input" aria-label="Your question" maxlength="1000" autocomplete="off" enterkeyhint="send" />
+        <span class="placeholder" id="placeholder" aria-hidden="true"></span>
+        <button type="button" id="send-btn" aria-label="Send">
+          <!-- Carbon's arrow--up -->
+          <svg class="icon-arrow" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M16 4 6 14l1.41 1.41L15 7.83V28h2V7.83l7.59 7.58L26 14 16 4z"/></svg>
+          <!-- Carbon's stop--filled--alt, shown instead while a reply is loading (the button becomes "Stop") -->
+          <svg class="icon-stop" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M24 6H8a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/></svg>
+        </button>
+      </div>
+      <p class="chat-note">AI Raffy can make mistakes. Check info with human Raffy.</p>
+    </div>
+  </div>
+  <!-- Phones: the panel's background, in the page rather than fixed, for iOS Safari -->
+  <div class="chat-scrim" aria-hidden="true"></div>
+  <!-- The open menu's column and the dimmed page beside it: in the page, not fixed, for iOS Safari.
+       So are the links at the bottom of the menu, the bar's icon buttons on wider screens -->
+  <div class="menu-scrim">
+    <div class="menu-actions">
+      <a class="menu-action" href="https://www.linkedin.com/in/raffyorbe" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M26.2,4H5.8C4.8,4,4,4.8,4,5.7v20.5c0,0.9,0.8,1.7,1.8,1.7h20.4c1,0,1.8-0.8,1.8-1.7V5.7C28,4.8,27.2,4,26.2,4z M11.1,24.4 H7.6V13h3.5V24.4z M9.4,11.4c-1.1,0-2.1-0.9-2.1-2.1c0-1.2,0.9-2.1,2.1-2.1c1.1,0,2.1,0.9,2.1,2.1S10.5,11.4,9.4,11.4z M24.5,24.3 H21v-5.6c0-1.3,0-3.1-1.9-3.1c-1.9,0-2.1,1.5-2.1,2.9v5.7h-3.5V13h3.3v1.5h0.1c0.5-0.9,1.7-1.9,3.4-1.9c3.6,0,4.3,2.4,4.3,5.5V24.3z"/></svg> Connect on LinkedIn</a>
+      <a class="menu-action" href="https://calendar.app.google/d1XBb6AurgZmydEG9" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"/></svg> Book a call</a>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1">
+
+  <article class="case-page">
+    <!-- Laid out like ibm.com's case studies: a gray opening, then the sections beside their links -->
+    <header class="case-hero">
+      <div class="cds--grid">
+        <div class="cds--row grid-gap">
+          <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-12 case-hero-text">
+            <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+              <a href="/">Home</a> <span aria-hidden="true">/</span>
+              <a href="/case-studies/">Case Studies</a> <span aria-hidden="true">/</span>
+              <span aria-current="page">NYU Transfer Credit</span>
+            </nav>
+            <h1 class="section-title">Giving transfer students a clearer path to credit</h1>
+            <p>How one connected Airtable system takes over from a spreadsheet for every student</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="cds--grid">
+      <div class="cds--row">
+        <div class="cds--col-lg-4 case-toc-column">
+          <nav class="case-toc" aria-label="On this page">
+            <ul>
+              <li><a href="#challenge">Challenge</a></li>
+              <li><a href="#solution">Solution</a></li>
+              <li><a href="#architecture">Architecture</a></li>
+              <li><a href="#specifications">Specifications</a></li>
+              <li><a href="#status">Status</a></li>
+              <li><a href="#details">Project details</a></li>
+              <li><a href="#next-steps">Next steps</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-10 cds--col-xlg-8">
+          <section class="case-section" id="challenge">
+            <div class="callout" role="note">
+              <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,6a1.5,1.5,0,1,1-1.5,1.5A1.5,1.5,0,0,1,16,8Zm4,16.125H12v-2.25h2.875v-5.75H13v-2.25h4.125v8H20Z"/></svg>
+              <p><strong>This case study is a work in progress.</strong> I’m still documenting the system, and I’ll add results once they’re confirmed.</p>
+            </div>
+            <h2>A new spreadsheet for every student</h2>
+            <p>Every fall and spring, students transferring to the NYU Tandon School of Engineering ask for credit for courses they took elsewhere. One intake can bring more than 300 course requests.</p>
+            <p>Each student used to get a folder and a spreadsheet of their own. A liaison checked every course by hand against a master list, assigned the new ones to evaluators, followed up by email and sent back the result.</p>
+            <p>The master list was hard to keep current. Students also had no easy way to see where their requests stood, which made it harder to plan their enrollment.</p>
+          </section>
+          <section class="case-section" id="solution">
+            <h2>Evaluate a course once, then reuse the answer</h2>
+            <p>Every request holds two decisions. Is this course equivalent to one at the school? And does it count toward this student’s degree?</p>
+            <p>The system keeps them apart. The first answer is saved and reused when another student brings the same course. Only the second has to be made for each student.</p>
+            <figure class="diagram">
+              <ol class="diagram-flow">
+                <li class="diagram-box"><span>Student</span><strong>Adds courses in one form</strong></li>
+                <li class="diagram-box"><span>Automation</span><strong>Looks for a past evaluation</strong></li>
+                <li class="diagram-split">
+                  <div class="diagram-box"><span>Already evaluated</span><strong>The saved answer is reused</strong></div>
+                  <div class="diagram-box"><span>New course</span><strong>An evaluator in that subject decides</strong><p>If something is missing, it goes back to the student and returns once it’s updated.</p></div>
+                </li>
+                <li class="diagram-box"><span>Major advisor</span><strong>Reviews the calculated credits and approves</strong></li>
+                <li class="diagram-box"><span>Automation</span><strong>Prepares the record for the registrar</strong></li>
+              </ol>
+              <figcaption>The path of a course request, from the student’s form to the registrar.</figcaption>
+            </figure>
+            <p>Each person sees only what they need:</p>
+            <ul>
+              <li>Students use the same form to add courses and follow their status.</li>
+              <li>Course evaluators get the new courses in their subject, without the ones already decided.</li>
+              <li>Major advisors start from credits that are already calculated, and make the final call.</li>
+              <li>The liaison spends less time on lookups and more on following up and advising students.</li>
+            </ul>
+          </section>
+          <section class="case-section" id="architecture">
+            <h2>Three connected bases, each with one job</h2>
+            <p>I split the data across three Airtable bases that sync in a chain. One owns the school’s courses, one maps courses from the rest of the university to them, and one is where the evaluation work happens.</p>
+            <figure class="diagram">
+              <div class="diagram-layer">
+                <p class="diagram-name">Source data</p>
+                <ul class="diagram-chain">
+                  <li class="diagram-box"><strong>School courses</strong><span>The source of truth for the school’s own courses</span></li>
+                  <li class="diagram-box"><strong>University courses</strong><span>Courses from other schools and their equivalents</span></li>
+                </ul>
+              </div>
+              <p class="diagram-link"><svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M24.59 16.59 17 24.17 17 4 15 4 15 24.17 7.41 16.59 6 18 16 28 26 18 24.59 16.59z"/></svg> One-way sync</p>
+              <div class="diagram-layer is-main">
+                <p class="diagram-name">Central base</p>
+                <ul class="diagram-grid">
+                  <li class="diagram-box"><strong>Students</strong><span>One record each</span></li>
+                  <li class="diagram-box"><strong>Course requests</strong><span>One record for each course</span></li>
+                  <li class="diagram-box"><strong>Past evaluations</strong><span>Courses from other universities</span></li>
+                  <li class="diagram-box"><strong>Reference data</strong><span>Majors, universities, AP and IB exams</span></li>
+                  <li class="diagram-box"><strong>Staff</strong><span>Who evaluates and approves what</span></li>
+                  <li class="diagram-box"><strong>Registrar export</strong><span>Reviewed requests, ready to send</span></li>
+                </ul>
+                <p class="diagram-strip"><strong>Automations</strong> match courses, assign reviewers, update statuses and send reminders</p>
+              </div>
+              <div class="diagram-ends">
+                <div>
+                  <p class="diagram-link"><svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M27.6 20.6 24 24.2 24 4 22 4 22 24.2 18.4 20.6 17 22 23 28 29 22z"/><path d="M9 4 3 10 4.4 11.4 8 7.8 8 28 10 28 10 7.8 13.6 11.4 15 10z"/></svg> Read and update</p>
+                  <div class="diagram-layer">
+                    <p class="diagram-name">Miniextensions portals</p>
+                    <ul class="diagram-thirds">
+                      <li class="diagram-box"><strong>Student</strong></li>
+                      <li class="diagram-box"><strong>Course evaluator</strong></li>
+                      <li class="diagram-box"><strong>Major advisor</strong></li>
+                    </ul>
+                  </div>
+                </div>
+                <div>
+                  <p class="diagram-link"><svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M24.59 16.59 17 24.17 17 4 15 4 15 24.17 7.41 16.59 6 18 16 28 26 18 24.59 16.59z"/></svg> CSV from the central base</p>
+                  <div class="diagram-layer">
+                    <p class="diagram-name">Registrar</p>
+                    <ul><li class="diagram-box"><strong>Student information system</strong></li></ul>
+                  </div>
+                </div>
+              </div>
+              <figcaption>The system at a high level, with no student data shown. Each arrow shows which way the data moves.</figcaption>
+            </figure>
+            <p>The chain keeps every course with its equivalent, so both arrive in the central base together. It also gives each fix one place to happen: a correction at the source reaches everything after it.</p>
+            <p>Other programs that rely on the same courses can connect to them too, instead of keeping their own copy.</p>
+          </section>
+          <section class="case-section" id="specifications">
+            <h2>What’s under the hood</h2>
+            <dl>
+              <div><dt>Data model</dt><dd>Linked tables in the central base, some managed there and some synced from the source bases</dd></div>
+              <div><dt>Course history</dt><dd>Thousands of courses from other universities, kept so past decisions can be reused</dd></div>
+              <div><dt>Credit rules</dt><dd>Credits are calculated from the incoming course and its equivalent at the school. Advisors can override the result.</dd></div>
+              <div><dt>Access</dt><dd>Evaluators and advisors sign in with two-factor authentication and see views based on their role. Students use their own portal, so they never need access to the database.</dd></div>
+              <div><dt>Routing</dt><dd>New courses go to an evaluator by subject area. Students are assigned an advisor by major.</dd></div>
+              <div><dt>Notifications</dt><dd>Reviewers get a reminder twice a week, only when they have work waiting.</dd></div>
+              <div><dt>Data quality</dt><dd>Each course is matched on its code and university before a new record is created, which helps prevent duplicates.</dd></div>
+              <div><dt>Integration</dt><dd>Reviewed requests are staged in the layout the student information system expects, then exported as a CSV file.</dd></div>
+            </dl>
+          </section>
+          <section class="case-section" id="status">
+            <h2>What’s in place and what’s next</h2>
+            <p>The central base, the course history and the automations are in place. These are still ahead:</p>
+            <ul>
+              <li>Finish bringing in courses from the rest of the university.</li>
+              <li>Turn on two-way sync, so new courses and updates in the central base also update the master data.</li>
+              <li>Complete the first upload with the registrar.</li>
+              <li>Document the remaining rules, roles and automations.</li>
+              <li>Confirm the results with the people who use it.</li>
+            </ul>
+          </section>
+          <section class="case-section" id="details">
+            <h2>Project details</h2>
+            <dl>
+              <div><dt>Role</dt><dd>IT Administrator, Data Management and User Experience</dd></div>
+              <div><dt>Scope</dt><dd>System architecture, data model, automations, access and documentation</dd></div>
+              <div><dt>Timeline</dt><dd>September 2026 to present</dd></div>
+              <div><dt>Tools</dt><dd>Airtable, Miniextensions</dd></div>
+            </dl>
+          </section>
+          <section class="case-section" id="next-steps">
+            <h2>Next steps</h2>
+            <ul class="case-links">
+              <li><a href="/case-studies/nyu-student-programs/">Next case study: NYU Student Programs <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></svg></a></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  </main>
+
+  <!-- Footer: a site map like ibm.com's. New case studies and stories go here too, on every page -->
+  <footer class="site-footer">
+    <div class="cds--grid">
+      <div class="cds--row">
+        <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-4">
+          <a class="footer-logo" href="/" aria-label="Raffy Orbe, home"><svg class="logo" viewBox="0 -820 5228 990" aria-hidden="true"><use href="#logo-art"/></svg></a>
+        </div>
+        <nav class="cds--col-sm-4 cds--col-md-8 cds--col-lg-12" aria-label="Site map">
+          <div class="cds--row footer-columns">
+            <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
+              <h2 class="footer-title">Explore</h2>
+              <ul class="footer-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/case-studies/">Case Studies</a></li>
+                <li><a href="/stories/">Stories</a></li>
+                <li><a href="/for-recruiters/">For Recruiters</a></li>
+              </ul>
+            </div>
+            <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
+              <h2 class="footer-title">Case Studies</h2>
+              <ul class="footer-links">
+                <li><a href="/case-studies/nyu-transfer-credit/">NYU Transfer Credit</a></li>
+                <li><a href="/case-studies/nyu-student-programs/">NYU Student Programs</a></li>
+                <li><a href="/case-studies/manrattan/">Manrattan</a></li>
+                <li><a href="/case-studies/globe-telecom/">Globe Telecom</a></li>
+                <li><a href="/case-studies/xbox-home-screen/">Xbox</a></li>
+                <li><a href="/case-studies/twitch-navigation/">Twitch</a></li>
+              </ul>
+            </div>
+            <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
+              <h2 class="footer-title">Stories</h2>
+              <ul class="footer-links">
+                <li><a href="/stories/ai-enterprise-conference-ibm-roots/">Reconnected with IBM Roots</a></li>
+                <li><a href="/stories/claude-code-hand-built-portfolio/">Testing Claude Code</a></li>
+                <li><a href="/stories/nyu-student-worker-to-employee/">Student-Worker to Employee</a></li>
+                <li><a href="/stories/focus-on-the-now/">Focusing on the Now</a></li>
+              </ul>
+            </div>
+            <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
+              <h2 class="footer-title">Connect</h2>
+              <ul class="footer-links">
+                <li><a href="https://www.linkedin.com/in/raffyorbe" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                <li><a href="https://calendar.app.google/d1XBb6AurgZmydEG9" target="_blank" rel="noopener noreferrer">Book a call</a></li>
+                <li><button type="button" data-open-chat>Ask AI Raffy</button></li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script src="/scripts/index.js?v=2027-01-02zzx"></script>
+</body>
+
+</html>

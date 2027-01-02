@@ -1,41 +1,45 @@
-# raffyorbe.github.io
-This project is my personal portfolio website showcasing my work in Product UX Design, Frontend Development, and End-to-End Product Execution. It also includes a custom AI chat assistant powered by GPT-6 Luna via OpenAI API that can answer questions about my background, experience, and projects.
+# raffyorbe.com
 
-The goal of this project was not only to present my work but also to demonstrate practical full-stack development skills, including frontend UI development, API integration, and deployment.
+My website, about my work in IT systems, operations and automation. It has case studies, stories, a For Recruiters page and AI Raffy, a chat that answers questions about my background and projects.
 
-## Features
-- Custom UI/UX design
-- Web and mobile responsive
-- Interactive AI chat assistant
-- Backend API for AI responses
-- Cloud deployment
+I built it with help from [Claude Code](https://claude.com/claude-code).
 
-The AI assistant acts as a digital version of me, trained to answer questions about my resume, skills, and professional experience.
+## The site
 
-## Tech Stack
-- HTML5
-- CSS3
-- JavaScript
+- Plain HTML, CSS and JavaScript, with no framework and no build step
+- Carbon Design System's 2x grid, color tokens, icons and pictograms, with Google Sans Flex as the typeface
+- A WebGL slash field behind the homepage's hero, with a still image where WebGL isn't available
+- Hosted on GitHub Pages from `main`, so a push to `main` publishes it
 
-The UI was designed and built from scratch with a focus on clean layout, responsive design, and usability. It is hosted using GitHub Pages, which serves the portfolio as a static website. The AI chat interface is embedded directly into the portfolio page and styled to match the overall visual system of the site.
+| Path | What's there |
+| --- | --- |
+| `index.html` | Homepage |
+| `case-studies/`, `stories/`, `for-recruiters/` | The other pages, each in its own folder |
+| `404.html` | Shown for addresses that don't exist |
+| `styles/index.css` | All of the site's styles |
+| `styles/vendor/carbon-grid.css` | A saved copy of Carbon's 2x grid |
+| `scripts/index.js` | The menu, the chat and the hero's slash field |
+| `server/` | The chat server |
 
-## AI Integration
-- OpenAI API
-- GPT-6 Luna
+The header, chat panel and footer are copied into every page, so a change to one goes on all of them. When the CSS or JavaScript changes, bump the `?v=` stamp on every page so browsers fetch the new files.
 
-The AI assistant is configured to:
-- Answer questions about my professional background
-- Discuss my portfolio projects
-- Explain my skills and experience
-- Provide information based on my resume
+To run it locally, serve the folder with any static server, such as `browser-sync start --server`.
 
-A system prompt constrains the assistant so it behaves like an AI version of me and stays within the scope of my professional profile. Sensitive configuration such as API keys are stored securely using environment variables and are not included in the repository.
+## AI Raffy
 
-## Backend
-To securely communicate with the OpenAI API, a lightweight backend service is deployed on Render.
-This service acts as a proxy between the frontend chat interface and the OpenAI API. The proxy handles requests from the website and forwards them to the OpenAI API while keeping sensitive credentials secure.
+The chat panel sends each question to a small Node and Express server on Render, which passes it to OpenAI's GPT-6 Luna along with a reference file about me. The conversation is kept in the browser tab's `sessionStorage`, and is gone once the tab closes.
 
-## Security
-Sensitive information such as API keys is never stored in the frontend code or in this repository. These credentials are managed securely through environment variables in the deployment environment.
+The server:
 
+- Keeps the OpenAI key and the reference file out of this repository and the browser
+- Accepts browser requests only from this site and localhost
+- Limits how many questions each visitor, and everyone together, can ask in 10 minutes
+- Limits the length of questions, history and replies
 
+To run it locally, add `OPENAI_API_KEY` to `server/.env` and the reference file at `references/ai-raffy.md`, then:
+
+```bash
+cd server
+npm install
+npm start
+```

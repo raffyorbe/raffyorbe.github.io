@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- The nav bar, chat and footer are the same as in the homepage's index.html: change both. The contact
-     card and disclaimer are on the homepage only -->
+     card is on the homepage only -->
 <html lang="en">
 
 <head>
@@ -8,31 +8,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#000000">
   <meta property="og:image" content="https://raffyorbe.com/images/stories/focus-on-the-now-1.jpg" />
+  <meta property="og:image:width" content="1152" />
+  <meta property="og:image:height" content="1536" />
+  <meta property="og:url" content="https://raffyorbe.com/stories/focus-on-the-now/" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Taking an NYU alum’s advice to focus on the now had me ending up in The New York Times Suite – Raffy Orbe" />
   <meta property="og:description" content="A talk with an NYU alum, a night at Madison Square Garden, and a reminder that we are all on a path." />
 
   <meta name="description" content="A talk with an NYU alum, a night at Madison Square Garden, and a reminder that we are all on a path." />
   <title>Taking an NYU alum’s advice to focus on the now had me ending up in The New York Times Suite – Raffy Orbe</title>
+  <link rel="canonical" href="https://raffyorbe.com/stories/focus-on-the-now/" />
 
-  <link rel="icon" type="image/png" sizes="96x96" href="/images/raffyorbe-icon-blue-96.png" />
-  <link rel="icon" type="image/svg+xml" sizes="any" href="/images/raffyorbe-icon-blue.svg" />
-  <link rel="apple-touch-icon" href="/images/raffyorbe-icon-blue-180.png" />
-
-  <!-- Bootstrap CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/raffyorbe-icon-square-gray90-96.png" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/images/raffyorbe-icon-square-gray90.svg" />
+  <link rel="apple-touch-icon" href="/images/raffyorbe-icon-square-180.png" />
 
   <!-- Font Styles -->
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..600&display=swap" rel="stylesheet" />
 
-  <!-- Carbon's 2x grid (the layout). Bootstrap above is only here for its resets, buttons and
-       spacing classes now, until those are replaced too -->
-  <link href="/styles/vendor/carbon-grid.css?v=2027-01-02t" rel="stylesheet" />
+  <!-- Carbon's 2x grid (the layout) -->
+  <link href="/styles/vendor/carbon-grid.css?v=2027-01-02zzx" rel="stylesheet" />
 
   <!-- Custom Styles. The ?v= stamp (also on scripts/index.js below) makes browsers fetch fresh
        files after a deploy instead of a cached copy (GitHub Pages caches for 10 minutes). Bump
        them on every page whenever the CSS or JS changes. -->
-  <link rel="stylesheet" href="/styles/index.css?v=2027-01-02t" />
+  <link rel="stylesheet" href="/styles/index.css?v=2027-01-02zzx" />
 </head>
 
 <body class="child-page">
@@ -73,7 +74,7 @@
       <nav class="site-nav" id="site-nav" aria-label="Main">
         <a href="/case-studies/">Case Studies</a>
         <a href="/stories/" aria-current="true">Stories</a>
-        <a href="/career/">Career</a>
+        <a href="/for-recruiters/">For Recruiters</a>
       </nav>
       <!-- LinkedIn, book a call, then the chat in the corner. On phones the first two are in the menu -->
       <div class="site-actions">
@@ -94,13 +95,40 @@
 
   <!-- AI Raffy: slides in from the right, under the nav bar. scripts/index.js runs it -->
   <div class="chat-panel" id="chat-panel" role="dialog" aria-label="Chat with AI Raffy">
-    <h2 class="chat-title">
-      <!-- The favicon's e -->
-      <svg class="chat-mark" viewBox="4542 -528.5 516.5 528.5" fill="currentColor" aria-hidden="true">
-        <path d="M4800.2548828125 -218.21592712402344H4543.8564453125Q4542.0 -236.298095703125 4542.0 -255.5Q4542.0 -374.0 4615.5 -451.25Q4689.0 -528.5 4807.0 -528.5Q4916.5 -528.5 4987.5 -456.0Q5058.5 -383.5 5058.5 -263.5Q5058.5 -251.5 5057.75 -242.5Q5057.0 -233.5 5054.5 -218.5L4800.2548828125 -218.21592712402344ZM4678.3388671875 -317.5H4929.5Q4923.5 -363.5 4891.75 -393.5Q4860.0 -423.5 4807.0 -423.5Q4747.0 -423.5 4709.5 -380.0Q4687.41796875 -354.38458251953125 4678.3388671875 -317.5Z"/><rect class="chat-mark-bar" x="4542" y="-122" width="516" height="122"/>
-      </svg>
-      AI Raffy
-    </h2>
+    <div class="chat-header">
+      <h2 class="chat-title">
+        <!-- The favicon's e -->
+        <svg class="chat-mark" viewBox="4542 -528.5 516.5 528.5" fill="currentColor" aria-hidden="true">
+          <path d="M4800.2548828125 -218.21592712402344H4543.8564453125Q4542.0 -236.298095703125 4542.0 -255.5Q4542.0 -374.0 4615.5 -451.25Q4689.0 -528.5 4807.0 -528.5Q4916.5 -528.5 4987.5 -456.0Q5058.5 -383.5 5058.5 -263.5Q5058.5 -251.5 5057.75 -242.5Q5057.0 -233.5 5054.5 -218.5L4800.2548828125 -218.21592712402344ZM4678.3388671875 -317.5H4929.5Q4923.5 -363.5 4891.75 -393.5Q4860.0 -423.5 4807.0 -423.5Q4747.0 -423.5 4709.5 -380.0Q4687.41796875 -354.38458251953125 4678.3388671875 -317.5Z"/><rect class="chat-mark-bar" x="4542" y="-122" width="516" height="122"/>
+        </svg>
+        AI Raffy
+      </h2>
+      <!-- Shown once there is a conversation -->
+      <button type="button" class="restart-chat" aria-label="Restart conversation" title="Restart conversation">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13,9c0,2.8-2.2,5-5,5s-5-2.2-5-5s2.2-5,5-5h3.1L9.3,5.8L10,6.5l3-3l-3-3L9.3,1.2L11.1,3H8C4.7,3,2,5.7,2,9s2.7,6,6,6s6-2.7,6-6H13z"/></svg>
+      </button>
+      <!-- Carbon's AI label: what the AI is for, and its model (set in server/server.js) -->
+      <div class="ai-label">
+        <button type="button" class="ai-label-button" aria-label="About this AI" aria-expanded="false" aria-controls="ai-explained">AI</button>
+        <div aria-live="polite">
+          <div class="ai-explained" id="ai-explained" hidden>
+            <div class="ai-explained-text">
+              <p class="ai-explained-label">AI explained</p>
+              <h3>AI Raffy</h3>
+              <p>AI Raffy is designed to answer questions about my work, projects and career. It replies using notes and instructions I wrote, and it doesn’t search the web.</p>
+              <dl>
+                <dt>Data privacy</dt>
+                <dd>Your questions are sent to OpenAI to write each reply, so leave out anything private.</dd>
+              </dl>
+              <dl class="ai-explained-model">
+                <dt>Model</dt>
+                <dd>OpenAI GPT-6 Luna</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="chat-log" role="log" tabindex="-1">
       <!-- Until the first question. Each prompt sends its text as a question -->
       <div class="chat-welcome">
@@ -114,7 +142,7 @@
     </div>
     <div class="chat-composer">
       <div class="floating-chatbar">
-        <input type="text" id="user-input" aria-label="Your question" autocomplete="off" enterkeyhint="send" />
+        <input type="text" id="user-input" aria-label="Your question" maxlength="1000" autocomplete="off" enterkeyhint="send" />
         <span class="placeholder" id="placeholder" aria-hidden="true"></span>
         <button type="button" id="send-btn" aria-label="Send">
           <!-- Carbon's arrow--up -->
@@ -159,7 +187,7 @@
 
     <div class="cds--grid">
       <div class="cds--row">
-        <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-12 cds--offset-lg-4">
+        <div class="cds--col-sm-4 cds--col-md-8 cds--col-lg-10 cds--col-xlg-8 cds--offset-lg-4">
           <!-- The text as posted on LinkedIn -->
           <div class="case-section story-text">
             <p>“I feel like I’m doing EVERYTHING, but none of it is right.”</p>
@@ -171,7 +199,7 @@
               <img src="/images/stories/focus-on-the-now-2.jpg" width="1152" height="1536" alt="The crowd at Madison Square Garden before a concert, seen from a suite" loading="lazy" />
             </figure>
             <p>None of us know where the path leads, but we should remember that we are all on a path. If we just focus on the now, putting one foot in front of the other, we will end up where we’re meant to be. So to everyone on the journey of searching for work, whether you are local talent or international, wherever you are in the world, keep putting one foot in front of the other, remembering that human connection also guides your way. The path tells you where your steps are taking you, if you just allow yourself to see it.</p>
-            <a class="view-all" href="https://www.linkedin.com/posts/raffyorbe_i-feel-like-im-doing-everything-but-none-ugcPost-7453215759465639936-wtZ0/" target="_blank" rel="noopener noreferrer">Join the conversation on LinkedIn <svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="10 6 10 8 22.59 8 6 24.59 7.41 26 24 9.41 24 22 26 22 26 6 10 6"/></svg></a>
+            <a class="view-all" href="https://www.linkedin.com/posts/raffyorbe_i-feel-like-im-doing-everything-but-none-ugcPost-7453215759465639936-wtZ0/" target="_blank" rel="noopener noreferrer">Join the conversation on LinkedIn <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13,14H3c-0.6,0-1-0.4-1-1V3c0-0.6,0.4-1,1-1h5v1H3v10h10V8h1v5C14,13.6,13.6,14,13,14z"/><path d="M10 1 10 2 13.3 2 9 6.3 9.7 7 14 2.7 14 6 15 6 15 1z"/></svg></a>
           </div>
         </div>
       </div>
@@ -195,15 +223,16 @@
                 <li><a href="/">Home</a></li>
                 <li><a href="/case-studies/">Case Studies</a></li>
                 <li><a href="/stories/">Stories</a></li>
-                <li><a href="/career/">Career</a></li>
+                <li><a href="/for-recruiters/">For Recruiters</a></li>
               </ul>
             </div>
             <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
               <h2 class="footer-title">Case Studies</h2>
               <ul class="footer-links">
-                <li><a href="/case-studies/nyu-airtable-system/">NYU</a></li>
-                <li><a href="/case-studies/globe-small-business/">Globe</a></li>
+                <li><a href="/case-studies/nyu-transfer-credit/">NYU Transfer Credit</a></li>
+                <li><a href="/case-studies/nyu-student-programs/">NYU Student Programs</a></li>
                 <li><a href="/case-studies/manrattan/">Manrattan</a></li>
+                <li><a href="/case-studies/globe-telecom/">Globe Telecom</a></li>
                 <li><a href="/case-studies/xbox-home-screen/">Xbox</a></li>
                 <li><a href="/case-studies/twitch-navigation/">Twitch</a></li>
               </ul>
@@ -211,7 +240,7 @@
             <div class="cds--col-sm-2 cds--col-md-4 cds--col-lg-4">
               <h2 class="footer-title">Stories</h2>
               <ul class="footer-links">
-                <li><a href="/stories/ai-enterprise-conference-ibm-roots/">Reconnecting with IBM Roots</a></li>
+                <li><a href="/stories/ai-enterprise-conference-ibm-roots/">Reconnected with IBM Roots</a></li>
                 <li><a href="/stories/claude-code-hand-built-portfolio/">Testing Claude Code</a></li>
                 <li><a href="/stories/nyu-student-worker-to-employee/">Student-Worker to Employee</a></li>
                 <li><a href="/stories/focus-on-the-now/">Focusing on the Now</a></li>
@@ -228,15 +257,11 @@
           </div>
         </nav>
       </div>
-      <!-- <p id="egg" class="mb-0" style="font-size: 32px;">
-        <span id="eggIcon">🥚</span>
-        <span class="eggmsg">Rawr!</span>
-      </p> -->
     </div>
   </footer>
 
   <!-- JS -->
-  <script src="/scripts/index.js?v=2027-01-02t"></script>
+  <script src="/scripts/index.js?v=2027-01-02zzx"></script>
 </body>
 
 </html>

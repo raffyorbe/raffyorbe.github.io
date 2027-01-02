@@ -47,6 +47,70 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   window.matchMedia("(width >= 672px)").addEventListener("change", () => setMenu(false));
 
+  // Homepage: the kinds of systems work are tabs, in a column, or on phones in a row that scrolls
+  const runTabs = [...document.querySelectorAll(".run-tab")];
+  if (runTabs.length) {
+    const runList = document.querySelector(".run-tabs");
+    const runBack = document.querySelector(".run-scroll-back");
+    const runOn = document.querySelector(".run-scroll-on");
+    const runRow = window.matchMedia("(width < 672px)");
+
+    const scrollRow = (left) => runList.scrollTo({
+      left,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+
+    const placeScrollButtons = () => {
+      runBack.classList.toggle("is-needed", runList.scrollLeft > 1);
+      runOn.classList.toggle("is-needed", runList.scrollLeft + runList.clientWidth < runList.scrollWidth - 1);
+    };
+
+    // In the row, the chosen tab goes to the middle, clear of the buttons
+    const centerTab = (tab) => {
+      if (runRow.matches) scrollRow(tab.offsetLeft - (runList.clientWidth - tab.offsetWidth) / 2);
+    };
+
+    const selectTab = (tab) => {
+      runTabs.forEach((other) => {
+        const on = other === tab;
+        other.setAttribute("aria-selected", String(on));
+        other.tabIndex = on ? 0 : -1;
+        document.getElementById(other.getAttribute("aria-controls")).classList.toggle("is-selected", on);
+      });
+      centerTab(tab);
+    };
+
+    runTabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        const last = runTabs.length - 1;
+        const next = i === last ? 0 : i + 1;
+        const back = i === 0 ? last : i - 1;
+        const keys = runRow.matches ? { ArrowRight: next, ArrowLeft: back } : { ArrowDown: next, ArrowUp: back };
+        const to = { ...keys, Home: 0, End: last }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        runTabs[to].focus({ preventScroll: runRow.matches });
+        selectTab(runTabs[to]);
+      });
+    });
+
+    // Most of a row at a time, so the tab that was cut off shows whole
+    [[runBack, -1], [runOn, 1]].forEach(([button, way]) => {
+      button.addEventListener("click", () => scrollRow(runList.scrollLeft + way * (runList.clientWidth - 2 * button.offsetWidth)));
+    });
+
+    const placeTabs = () => {
+      runList.setAttribute("aria-orientation", runRow.matches ? "horizontal" : "vertical");
+      placeScrollButtons();
+    };
+    placeTabs();
+    runList.addEventListener("scroll", placeScrollButtons, { passive: true });
+    new ResizeObserver(placeTabs).observe(runList);
+    document.fonts.ready.then(placeScrollButtons);
+  }
+
   // The chat panel: the nav bar's chat button slides it in from the right. On phones it covers the
   // page, which is locked and inert behind it; on wider screens the page stays usable beside it.
   const chatButton = siteHeader.querySelector(".chat-button");
@@ -57,6 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const pageBehind = document.querySelectorAll("main, footer");
   let chatOpen = false;
   let pageY = 0; // where the page was when the chat opened
+  let chatScroll = 0; // how far down the conversation is scrolled
 
   function placeChat() {
     const covers = chatOpen && phone.matches;
@@ -78,13 +143,35 @@ document.addEventListener("DOMContentLoaded", function () {
     chatPanel.style.bottom = keyboard > 100 ? `${keyboard + 8}px` : "";
   }
 
-  function setChat(open) {
+  // The AI label in the chat's header opens and closes its explanation. Like Carbon's, focus stays on
+  // the label, and Escape, a click elsewhere or tabbing away closes it.
+  const aiLabel = chatPanel.querySelector(".ai-label");
+  const aiButton = aiLabel.querySelector(".ai-label-button");
+  const aiExplained = aiLabel.querySelector(".ai-explained");
+
+  function setExplained(open) {
+    aiExplained.hidden = !open;
+    aiButton.setAttribute("aria-expanded", String(open));
+  }
+
+  aiButton.addEventListener("click", () => setExplained(aiExplained.hidden));
+  document.addEventListener("pointerdown", (e) => {
+    if (!aiLabel.contains(e.target)) setExplained(false);
+  });
+  // No relatedTarget: a click on the explanation's text, or another window
+  aiLabel.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !aiLabel.contains(e.relatedTarget)) setExplained(false);
+  });
+
+  // restoring: the chat comes back as it was on the last page, so focus stays where it is
+  function setChat(open, { restoring = false } = {}) {
     if (open === chatOpen) return;
     chatOpen = open;
     if (open) {
       setMenu(false);
       pageY = window.scrollY;
     }
+    else setExplained(false);
     const hadFocus = chatPanel.contains(document.activeElement);
     chatPanel.classList.toggle("open", open);
     chatButton.setAttribute("aria-expanded", String(open));
@@ -95,12 +182,15 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!open && phone.matches) window.scrollTo({ top: pageY, behavior: "instant" });
     // Focus goes into the panel but not to the input, which waits for a click, tap or Tab
     if (open) {
-      chatLog.focus({ preventScroll: true });
+      chatLog.scrollTop = chatScroll; // a hidden panel can't hold its place
+      if (!restoring) chatLog.focus({ preventScroll: true });
       startPlaceholders();
     }
-    else if (hadFocus) chatButton.focus({ preventScroll: true });
+    else if (hadFocus && !restoring) chatButton.focus({ preventScroll: true });
+    if (!restoring) saveChat();
   }
 
+  chatLog.addEventListener("scroll", () => { if (chatOpen) chatScroll = chatLog.scrollTop; }, { passive: true });
   chatButton.addEventListener("click", () => setChat(!chatOpen));
   document.querySelectorAll("[data-open-chat]").forEach((el) => el.addEventListener("click", () => setChat(true)));
   phone.addEventListener("change", placeChat);
@@ -115,7 +205,9 @@ document.addEventListener("DOMContentLoaded", function () {
     el.addEventListener("click", () => { if (phone.matches) setChat(false); });
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && chatOpen) setChat(false);
+    if (e.key !== "Escape" || !chatOpen) return;
+    if (aiExplained.hidden) setChat(false);
+    else setExplained(false); // the chat closes on the next one
   });
 
   // ChatGPT integration
@@ -129,17 +221,93 @@ document.addEventListener("DOMContentLoaded", function () {
     const message = document.createElement("div");
     message.className = `chat-message from-${from}`;
     if (text) message.textContent = text;
-    else message.innerHTML = '<span class="typing"><span class="visually-hidden">AI Raffy is typing</span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>';
+    else message.innerHTML = '<span class="typing"><span class="visually-hidden">AI Raffy is typing</span><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle cx="8" cy="16"/><circle cx="16" cy="16"/><circle cx="24" cy="16"/></svg><span class="typing-label" aria-hidden="true">Thinking...</span></span>';
     chatLog.appendChild(message);
     return message;
   }
 
+  // **bold** in a reply, the only inline formatting it gets. Asterisks without a partner stay as typed
+  const BOLD = /\*\*(\S(?:.*?\S)?)\*\*(?!\*)/g;
+
+  function appendInline(parent, text) {
+    let from = 0;
+    for (const match of text.matchAll(BOLD)) {
+      const bold = document.createElement("strong");
+      bold.textContent = match[1];
+      parent.append(text.slice(from, match.index), bold);
+      from = match.index + match[0].length;
+    }
+    parent.append(text.slice(from));
+  }
+
+  // A reply's text as paragraphs, line breaks and simple lists. It comes from a model, so it's only
+  // ever put in as text nodes, never as HTML.
+  function replyBlocks(text) {
+    const blocks = [];
+    let block = null;  // the paragraph or list being filled
+    let gap = false;   // a blank line came before this one
+    text.split(/\r?\n/).forEach((line) => {
+      if (!line.trim()) {
+        gap = true;
+        return;
+      }
+      const item = line.match(/^\s*(?:[-*•]|(\d{1,3})[.)])\s+(.*)$/);
+      const tag = !item ? "P" : item[1] ? "OL" : "UL";
+      // Blank lines part paragraphs, but not the items of one list
+      if (!block || block.tagName !== tag || (tag === "P" && gap)) {
+        block = document.createElement(tag);
+        if (tag === "OL") block.start = Number(item[1]);
+        blocks.push(block);
+      } else if (tag === "P") {
+        block.append(document.createElement("br"));
+      }
+      if (item) {
+        const li = document.createElement("li");
+        appendInline(li, item[2]);
+        block.append(li);
+      } else {
+        appendInline(block, line.trim());
+      }
+      gap = false;
+    });
+    return blocks;
+  }
+
+  // Carbon's icons (16px) on the buttons that go somewhere: an arrow to a page here, launch to a new
+  // tab. The starter prompts have none, since they stay in the chat.
+  const ARROW_ICON = ["M9.3 3.7 13.1 7.5 1 7.5 1 8.5 13.1 8.5 9.3 12.3 10 13 15 8 10 3z"];
+  const LAUNCH_ICON = [
+    "M13,14H3c-0.6,0-1-0.4-1-1V3c0-0.6,0.4-1,1-1h5v1H3v10h10V8h1v5C14,13.6,13.6,14,13,14z",
+    "M10 1 10 2 13.3 2 9 6.3 9.7 7 14 2.7 14 6 15 6 15 1z",
+  ];
+
+  // Copy, and checkmark--filled once it's copied. Carbon draws copy on a 32px grid only.
+  const COPY_ICON = [
+    "M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z",
+    "M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z",
+  ];
+  const COPIED_ICON = ["M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2ZM14,21.5908l-5-5L10.5906,15,14,18.4092,21.41,11l1.5957,1.5859Z"];
+
+  function actionIcon(paths, grid = 16) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    Object.entries({ viewBox: `0 0 ${grid} ${grid}`, width: 16, height: 16, fill: "currentColor", "aria-hidden": "true" })
+      .forEach(([name, value]) => svg.setAttribute(name, value));
+    paths.forEach((d) => {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      svg.append(path);
+    });
+    return svg;
+  }
+
   // Render the reply's text and its buttons. Who's talking is only said to screen readers
   function setAIMessageContent(textElem, message) {
-    textElem.innerHTML = '<span class="visually-hidden">AI Raffy: </span>';
-    textElem.appendChild(document.createTextNode(message));
+    const speaker = document.createElement("span");
+    speaker.className = "visually-hidden";
+    speaker.textContent = "AI Raffy: ";
+    textElem.replaceChildren(speaker, ...replyBlocks(message));
 
-    const actions = replyActions(message);
+    const actions = replyActions(message.replace(BOLD, "$1"));
     if (actions.length) {
       const row = document.createElement("div");
       row.className = "chat-actions";
@@ -148,7 +316,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const status = document.createElement("span");
       status.className = "visually-hidden";
       status.setAttribute("role", "status");
-      actions.forEach(({ label, href, copy }) => {
+      actions.forEach(({ label, href, copy, newTab }) => {
         if (copy) {
           row.appendChild(copyButton(label, copy, status));
           return;
@@ -157,8 +325,12 @@ document.addEventListener("DOMContentLoaded", function () {
         link.className = "chat-action";
         link.href = href;
         link.textContent = label;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        // The site's own pages open in this tab, and the conversation comes along (see saveChat)
+        if (newTab) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+        link.append(actionIcon(newTab ? LAUNCH_ICON : ARROW_ICON));
         row.appendChild(link);
       });
       row.appendChild(status);
@@ -171,7 +343,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("touchstart", () => {}, { passive: true });
 
   // A reply action that copies contact details to the clipboard. Its label crossfades to
-  // "Copied" for a moment, then back. Both labels sit in the same spot (.chat-action-copy in
+  // "Copied" for a moment, each with its icon, then back. Both labels sit in the same spot (.chat-action-copy in
   // styles/index.css), so the button keeps the longer label's size throughout. Screen readers
   // keep the button's name ("Copy number") and hear "Copied" from a hidden status message.
   const COPIED_LABEL_MS = 1600;
@@ -182,10 +354,10 @@ document.addEventListener("DOMContentLoaded", function () {
     btn.className = "chat-action chat-action-copy";
 
     const idle = document.createElement("span");
-    idle.textContent = label;
+    idle.append(label, actionIcon(COPY_ICON, 32));
     const done = document.createElement("span");
     done.className = "chat-action-copied";
-    done.textContent = "Copied";
+    done.append("Copied", actionIcon(COPIED_ICON, 32));
     done.setAttribute("aria-hidden", "true");
     btn.append(idle, done);
 
@@ -224,7 +396,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // Up to two buttons under a reply, picked from what the reply talks about. Only actions that
-  // do something (open a project or LinkedIn, copy an email or a phone number), never a scroll
+  // do something (open a project, the For Recruiters page or LinkedIn, copy an email), never a scroll
   // within the page, and only when the reply points the reader there: a project the reply is
   // about (one or two of them, not an overview naming several), contact details it gives, or
   // LinkedIn when it brings it up. In order of first mention in the reply.
@@ -235,31 +407,31 @@ document.addEventListener("DOMContentLoaded", function () {
   // same as the cards' (index.html and case-studies/index.html): change them together. Never a bare
   // "Globe" (the company), "Xbox" or "Twitch": those come up outside the studies.
   const PROJECT_ACTIONS = {
-    "Manrattan": { href: "/case-studies/manrattan/", label: "See Manrattan" },
-    "Globe Design Study": { href: "/case-studies/globe-small-business/", label: "See Globe Study", aliases: ["Globe study"] },
-    "NYU Jobs Portal Prototype": { href: "/case-studies/nyu-airtable-system/", label: "See NYU Portal", aliases: ["Airtable System", "NYU Jobs Portal", "NYU Jobs", "NYU portal", "jobs portal"] },
-    "Xbox Design Study": { href: "/case-studies/xbox-home-screen/", label: "See Xbox Study", aliases: ["Xbox study"] },
-    "Twitch Design Study": { href: "/case-studies/twitch-navigation/", label: "See Twitch Study", aliases: ["Twitch study"] },
+    "Manrattan": { href: "/case-studies/manrattan/", label: "See Manrattan case study" },
+    "Globe Design Study": { href: "/case-studies/globe-telecom/", label: "See Globe Telecom case study", aliases: ["Globe study"] },
+    "NYU Jobs Portal Prototype": { href: "/case-studies/nyu-student-programs/", label: "See NYU Student Programs case study", aliases: ["Airtable System", "NYU Jobs Portal", "NYU Jobs", "NYU portal", "jobs portal"] },
+    "Transfer Credit System": { href: "/case-studies/nyu-transfer-credit/", label: "See NYU Transfer Credit case study" },
+    "Xbox Design Study": { href: "/case-studies/xbox-home-screen/", label: "See Xbox case study", aliases: ["Xbox study"] },
+    "Twitch Design Study": { href: "/case-studies/twitch-navigation/", label: "See Twitch case study", aliases: ["Twitch study"] },
   };
 
-  // A phone number as AI Raffy writes it: always "+1 (XXX) XXX-XXXX" (its reference file allows
-  // only Raffy's number, in exactly this format). Matching the format keeps year ranges
-  // ("2019-2023") from getting a button without putting the number in the page's code.
-  // (Any long run of digits, then the number itself stored here, were tried.)
-  //const PHONE_FORMAT = /\+1 \(\d{3}\) \d{3}-\d{4}/;
+  // A reply that suggests the For Recruiters page, by its name (with its capitals, so "useful for
+  // recruiters" doesn't count), its address or a plain "recruiter page" or "career page"
+  const RECRUITERS_ACTION = { href: "/for-recruiters/", label: "See For Recruiters page" };
+  const RECRUITERS_MENTION = /For Recruiters\b|raffyorbe\.com\/for-recruiters\b|\b[Rr]ecruiters?[’']? page\b|\b[Cc]areer page\b/;
 
   // A reply that talks about booking a call or meeting gets a button to the calendar link.
   const BOOKING_URL = "https://calendar.app.google/d1XBb6AurgZmydEG9";
   const BOOKING_INTENT = /\b(book(ing)?|schedule|scheduling)\b.{0,20}\b(call|meeting|time|chat)\b|\b(call|meeting|chat)\b.{0,20}\b(with raffy|with me)\b|\bcalendar\b|\bintro call\b/i;
 
-  //Email
+  // Email
   const CONTACT_EMAIL = "rao@raffyorbe.com";
   const LINKEDIN_URL = "https://www.linkedin.com/in/raffyorbe";
 
   function replyActions(message) {
     if (!message) return [];
     const text = message.toLowerCase();
-    const found = []; // { at, label, href } or { at, label, copy }
+    const found = []; // { at, label, href, newTab } or { at, label, copy }
 
     // Projects, by name or a short name for it
     const projects = [];
@@ -270,21 +442,22 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     if (projects.length <= MAX_PROJECTS_FOR_ACTIONS) found.push(...projects);
 
-    // Contact details the reply gives: the email address and the
-    // phone number (PHONE_FORMAT) are copied, and a LinkedIn mention opens LinkedIn.
-    // (Write email, a mailto:, was the first email action.)
+    // Contact details the reply gives: the email address is copied, and a LinkedIn mention opens
+    // LinkedIn. (Write email, a mailto:, was the first email action.)
     const emailAt = text.indexOf(CONTACT_EMAIL.toLowerCase());
     if (emailAt >= 0) found.push({ at: emailAt, label: "Copy email", copy: CONTACT_EMAIL });
-    // const phone = message.match(PHONE_FORMAT);
-    // if (phone) found.push({ at: phone.index, label: "Copy number", copy: phone[0] });
 
     const bookingAt = message.search(BOOKING_INTENT);
-    if (bookingAt >= 0) found.push({ at: bookingAt, label: "Book a call", href: BOOKING_URL });
+    if (bookingAt >= 0) found.push({ at: bookingAt, label: "Book a call", href: BOOKING_URL, newTab: true });
 
     const linkedinAt = text.indexOf("linkedin");
-    if (linkedinAt >= 0) found.push({ at: linkedinAt, label: "Connect on LinkedIn", href: LINKEDIN_URL });
+    if (linkedinAt >= 0) found.push({ at: linkedinAt, label: "Connect on LinkedIn", href: LINKEDIN_URL, newTab: true });
 
-    return found.sort((a, b) => a.at - b.at).slice(0, MAX_REPLY_ACTIONS);
+    // The For Recruiters page always keeps its place: it's where the reply sends the reader
+    const recruitersAt = message.search(RECRUITERS_MENTION);
+    const page = recruitersAt >= 0 ? [{ at: recruitersAt, ...RECRUITERS_ACTION }] : [];
+    const byMention = (a, b) => a.at - b.at;
+    return [...found.sort(byMention).slice(0, MAX_REPLY_ACTIONS - page.length), ...page].sort(byMention);
   }
 
   // Swap the typing dots for the reply, which fades up. The question goes to the top of the panel,
@@ -306,8 +479,99 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // The questions answered so far and their replies, so AI Raffy can follow the conversation. The
   // last few go along with each question (server/server.js has the same limit).
-  const conversation = [];
+  let conversation = [];
   const MAX_HISTORY_MESSAGES = 10; // 5 questions and their replies
+
+  // The conversation follows the visitor from page to page, in sessionStorage: it lasts through
+  // reloads and is gone once the tab closes. Only finished questions and replies are kept, as plain
+  // text, with whether the panel is open, how far it's scrolled, and a question that was cut off by
+  // leaving (it goes back in the input).
+  const CHAT_KEY = "ai-raffy-chat";
+  const MAX_SAVED_MESSAGES = 50;
+  let cutOff = ""; // that question, until it's sent or changed
+
+  function saveChat() {
+    try {
+      sessionStorage.setItem(CHAT_KEY, JSON.stringify({
+        messages: conversation, open: chatOpen, scroll: chatScroll, question: cutOff,
+      }));
+    } catch {
+      // Storage is blocked or full: the chat works as before, for this page only
+    }
+  }
+
+  // What was saved, or a fresh chat if there's nothing or it's damaged
+  function savedChat() {
+    try {
+      const { messages, open, scroll, question } = JSON.parse(sessionStorage.getItem(CHAT_KEY));
+      const sound = messages.every((m, i) => m.role === (i % 2 ? "assistant" : "user") && typeof m.content === "string");
+      if (!sound || messages.length % 2) throw new Error("damaged");
+      return {
+        messages: messages.slice(-MAX_SAVED_MESSAGES).map(({ role, content }) => ({ role, content })),
+        open: open === true,
+        scroll: Number.isFinite(scroll) ? scroll : 0,
+        question: typeof question === "string" ? question : "",
+      };
+    } catch {
+      return { messages: [], open: false, scroll: 0, question: "" };
+    }
+  }
+
+  function clearMessages() {
+    chatLog.querySelectorAll(".chat-message").forEach((el) => el.remove());
+  }
+
+  // Puts the saved chat back, all at once: nothing slides or fades in, and focus doesn't move. On
+  // phones the panel starts closed, because it covers the page.
+  function restoreChat() {
+    const saved = savedChat();
+    const root = document.documentElement;
+    root.classList.add("chat-restoring");
+    chatLog.setAttribute("aria-live", "off"); // these were already read out
+    clearMessages();
+    conversation = saved.messages;
+    conversation.forEach(({ role, content }) => {
+      const message = addMessage(role === "user" ? "visitor" : "ai", content);
+      message.classList.add("is-restored");
+      if (role === "assistant") setAIMessageContent(message, content);
+    });
+    cutOff = saved.question;
+    if (cutOff) userInput.value = cutOff;
+    chatScroll = saved.scroll;
+    setChat(saved.open && !phone.matches, { restoring: true });
+    if (chatOpen) chatLog.scrollTop = chatScroll;
+    showPlaceholder();
+    void chatPanel.offsetWidth; // settle it before transitions are back
+    root.classList.remove("chat-restoring");
+    requestAnimationFrame(() => chatLog.removeAttribute("aria-live"));
+  }
+
+  // Leaving while a reply is loading cancels it, and keeps the question for the next page
+  window.addEventListener("pagehide", () => {
+    const question = cancelRequest();
+    if (question) cutOff = question;
+    else if (userInput.value !== cutOff) cutOff = "";
+    saveChat();
+  });
+
+  // Back and forward can bring a page back from memory as it was left, so catch it up
+  window.addEventListener("pageshow", (e) => { if (e.persisted) restoreChat(); });
+
+  // Restart conversation: back to the starter questions
+  chatPanel.querySelector(".restart-chat").addEventListener("click", () => {
+    cancelRequest();
+    clearMessages();
+    conversation = [];
+    chatScroll = 0;
+    if (cutOff && userInput.value === cutOff) userInput.value = "";
+    cutOff = "";
+    showPlaceholder();
+    saveChat();
+    chatLog.focus({ preventScroll: true }); // the button has left with the conversation
+  });
+
+  // Too many questions (server/server.js has the limits). It gets a Book a call button, see replyActions
+  const LIMIT_MESSAGE = "That’s a lot of questions! Give me a few minutes, or book a call.";
 
   const starterPrompts = document.querySelectorAll(".starter-prompt");
 
@@ -316,15 +580,23 @@ document.addEventListener("DOMContentLoaded", function () {
     sendBtn.setAttribute("aria-label", isStop ? "Stop" : "Send");
   }
 
-  // Stop button: cancel the request and take the question back out of the conversation. It goes
-  // back in the input, to edit and send again, unless something new is typed there.
-  function stopRequest() {
-    if (!pendingRequest) return;
+  // Cancel the request, if there is one, and take its question back out of the conversation
+  function cancelRequest() {
+    if (!pendingRequest) return "";
     const { controller, question, reply } = pendingRequest;
+    pendingRequest = null;
     controller.abort();
-    if (!userInput.value) userInput.value = question.textContent;
     question.remove();
     reply.remove();
+    setSendButtonMode(false);
+    return question.textContent;
+  }
+
+  // Stop button: the question goes back in the input, to edit and send again, unless something new is
+  // typed there
+  function stopRequest() {
+    const question = cancelRequest();
+    if (!userInput.value) userInput.value = question;
     showPlaceholder();
   }
 
@@ -338,6 +610,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const controller = new AbortController();
     const request = { controller, question, reply };
     pendingRequest = request;
+    cutOff = "";
     setSendButtonMode(true);
 
     try {
@@ -348,22 +621,27 @@ document.addEventListener("DOMContentLoaded", function () {
         signal: controller.signal,
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (pendingRequest !== request) return; // cancelled as it came in
       const answer = data.choices?.[0]?.message?.content;
-      const aiMessage = answer || "I'm having trouble answering right now. Try again in a bit.";
-      if (answer) conversation.push({ role: "user", content: message }, { role: "assistant", content: answer });
+      const aiMessage = answer || (response.status === 429 ? LIMIT_MESSAGE : "I’m having trouble answering right now. Try again in a bit.");
+      if (answer) {
+        conversation.push({ role: "user", content: message }, { role: "assistant", content: answer });
+        conversation = conversation.slice(-MAX_SAVED_MESSAGES);
+      }
 
       revealReply(reply, aiMessage);
+      saveChat();
     }
 
     catch (error) {
-      if (error.name === "AbortError") return; // stopped: stopRequest has tidied up
-      revealReply(reply, "I can't connect to the server right now. Try again in a bit.");
+      if (pendingRequest !== request) return; // stopped: cancelRequest has tidied up
+      revealReply(reply, "I can’t connect to the server right now. Try again in a bit.");
       console.error(error);
     }
 
     finally {
-      // Unless another question has already taken over (askAI)
+      // Unless it was cancelled, or another question has already taken over
       if (pendingRequest === request) {
         pendingRequest = null;
         setSendButtonMode(false);
@@ -388,8 +666,8 @@ document.addEventListener("DOMContentLoaded", function () {
     "Hello, world!",
     "Ask me anything",
     "Ask me how I manage IT systems",
-    "Ask me what I've automated",
-    "Ask me about my work's impact",
+    "Ask me what I’ve automated",
+    "Ask me about my work’s impact",
     "Ask me about my projects",
     "Ask me what managers say about me"
   ];
@@ -518,20 +796,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // Egg
-  // const egg = document.getElementById("egg");
-  // const eggmsg = egg.querySelector(".eggmsg");
-  // const eggIcon = document.getElementById("eggIcon");
-
-  // egg.addEventListener("click", () => {
-  //   eggIcon.textContent = "🦖";
-  //   eggmsg.classList.add("show");
-
-  //   setTimeout(() => {
-  //     eggmsg.classList.remove("show");
-  //     eggIcon.textContent = "🥚";
-  //   }, 3000);
-  // });
+  // Pick up the conversation from the last page
+  restoreChat();
 
   // Hero slash field: the hero is filled with small slashes, and slow waves tip each one down into
   // an underscore and back, the two marks in the logo. Each slash is its own small shape, placed by a
@@ -540,11 +806,14 @@ document.addEventListener("DOMContentLoaded", function () {
   // A few slashes are blue, and shine as a wave passes through them. The field runs evenly behind the
   // text, dim enough to read over. It runs only while the hero is on screen and the tab is visible, and
   // stops under the open chat on phones. Under prefers-reduced-motion it's a still picture;
-  // without WebGL the hero is plain black.
+  // without WebGL, or once its context is lost, a still image takes its place (.no-field in
+  // styles/index.css).
   const heroCell = document.querySelector(".home-cell");
   const fieldCanvas = heroCell && heroCell.querySelector(".home-slashes");
   const gl = fieldCanvas && fieldCanvas.getContext("webgl", { alpha: false, antialias: false, depth: false });
+  const showStill = (still) => heroCell.classList.toggle("no-field", still);
 
+  if (heroCell && !gl) showStill(true);
   if (gl) {
     const SPACING = 30;     // px between slashes
     // The shapes, always in this order, and the seconds each one stays (see shape() below):
@@ -558,7 +827,7 @@ document.addEventListener("DOMContentLoaded", function () {
       attribute float chance; // 0 to 1, its own random number
       uniform vec2 size;
       uniform float time;
-      uniform float showing;  // how far down the slashes show: they fade out above Stories on phones
+      uniform float showing;  // how far down the slashes show: they fade out above Stories on tablets
       uniform vec2 seed;
       uniform vec3 shapes;    // the shape it has, the one it's turning into, and how far along (0 to 1)
       uniform float since;    // seconds since the eye began to turn into the orb
@@ -916,8 +1185,12 @@ document.addEventListener("DOMContentLoaded", function () {
       const columns = Math.floor(width / SPACING);
       const left = (width - columns * SPACING) / 2;
 
-      const stories = heroCell.querySelector(".stories-header").getBoundingClientRect();
-      const stacked = stories.top >= heroCell.querySelector(".hero-main").getBoundingClientRect().bottom;
+      // They show down to Stories where it sits under the text (tablets), and to the bottom of the hero
+      // beside it (desktop) or without it (phones, where it's hidden)
+      const storiesHeader = heroCell.querySelector(".stories-header");
+      const stories = storiesHeader.getBoundingClientRect();
+      const hidden = storiesHeader.offsetParent === null;
+      const stacked = !hidden && stories.top >= heroCell.querySelector(".hero-main").getBoundingClientRect().bottom;
       showing = stacked ? stories.top - heroCell.getBoundingClientRect().top : height;
       gl.uniform1f(uniforms.showing, showing);
 
@@ -971,390 +1244,20 @@ document.addEventListener("DOMContentLoaded", function () {
       fieldCanvas.addEventListener("webglcontextlost", (e) => {
         e.preventDefault();
         uniforms = null;
+        showStill(true);
       });
       fieldCanvas.addEventListener("webglcontextrestored", () => {
         if (!setUpField()) return;
+        showStill(false);
         sizeField();
         runField();
       });
+    } else {
+      showStill(true);
     }
   }
 
-  // Hero glitch: a click or tap on the hero (not on its controls) glitches a piece of pixel art
-  // into view at that point, in the style of Watch Dogs 2's DedSec art: a 1-bit sprite in one
-  // loud color with a halftone shadow, torn into horizontal slices that jump sideways (some
-  // flashing to the sprite cut out of a solid block), a white ghost copy, stray color bars and
-  // flicker. It holds for a moment, then
-  // tears apart and drops out. Each press picks a random sprite (things Raffy likes) and a
-  // random color, never the same as the last one. Drawn on its own canvas, only while a glitch
-  // is playing. Off during a chat, and under prefers-reduced-motion.
-  // Disabled for now: its canvas (.home-glitch) is commented out in index.html, so this block
-  // is skipped. Uncomment the canvas to bring the glitch back.
-  const glitchCanvas = document.querySelector(".home-glitch");
-  if (glitchCanvas && heroCell && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const gctx = glitchCanvas.getContext("2d");
-    const GLITCH_LIFE = 1300;   // ms from first flicker to gone
-    const GLITCH_IN = 220;      // ms of heavy glitching on arrival
-    const GLITCH_OUT = 340;     // ms of tearing apart at the end
-    const GLITCH_STEP = 45;     // ms each glitch state holds (choppy, like dropped frames)
-    const SPRITE_PX = 168;      // target sprite width in CSS px (phones get a bit smaller)
-    const PAD = 2;              // sprite px around the sprite (room for its shadow and the block's edge)
-    // Sampled from Watch Dogs 2 DedSec art (cyan, acid green, violet, amber) plus its hot pink
-    const GLITCH_COLORS = ["#0acbfd", "#a8fe01", "#bc02fd", "#feb606", "#ff2a8c"];
-    // 1-bit pixel art, "#" is a lit pixel. Each row of a sprite is the same length.
-    const SPRITES = {
-      dino: [
-        "........########",
-        ".......##.######",
-        ".......#########",
-        ".......#########",
-        ".......#####....",
-        ".......########.",
-        "#.....#####.....",
-        "#....#######....",
-        "##..##########..",
-        "###########.#...",
-        "###########.....",
-        ".#########......",
-        "..#######.......",
-        "...###.##.......",
-        "...##...#.......",
-        "...#....##......",
-      ],
-      // A classic five-point star
-      star: [
-        "........#........",
-        "........#........",
-        ".......###.......",
-        ".......###.......",
-        "......#####......",
-        "#################",
-        ".###############.",
-        "...###########...",
-        "....#########....",
-        ".....#######.....",
-        ".....#######.....",
-        "....#########....",
-        "....####.####....",
-        "...####...####...",
-        "...###.....###...",
-        "..##.........##..",
-      ],
-      // The 👾 alien monster
-      invader: [
-        "..##.....##..",
-        "...##...##...",
-        "..#########..",
-        ".###########.",
-        "###..###..###",
-        "###..###..###",
-        "#############",
-        "#.#########.#",
-        "#.#.......#.#",
-        "...##...##...",
-      ],
-      rocket: [
-        ".....#.....",
-        "....###....",
-        "...#####...",
-        "...#####...",
-        "..###.###..",
-        "..##...##..",
-        "..###.###..",
-        "..#######..",
-        "..#######..",
-        ".#.#####.#.",
-        "##.#####.##",
-        "##.#####.##",
-        "#...###...#",
-        "...........",
-        "....#.#....",
-        ".....#.....",
-      ],
-      music: [
-        "....##########",
-        "....##########",
-        "....##......##",
-        "....##......##",
-        "....##......##",
-        "....##......##",
-        "....##......##",
-        "....##......##",
-        "....##......##",
-        "..####....####",
-        ".#####...#####",
-        "######..######",
-        "######..######",
-        ".####....####.",
-        "..##......##..",
-      ],
-      bunny: [
-        ".##......##.",
-        "####....####",
-        "####....####",
-        "####....####",
-        ".###....###.",
-        ".###....###.",
-        ".##########.",
-        "############",
-        "##.######.##",
-        "############",
-        "#####..#####",
-        ".####..####.",
-        "..########..",
-        ".##########.",
-        "############",
-        "####....####",
-      ],
-      laptop: [
-        "..############..",
-        "..############..",
-        "..##........##..",
-        "..##.#......##..",
-        "..##..#.....##..",
-        "..##.#..##..##..",
-        "..##........##..",
-        "..############..",
-        ".##############.",
-        "################",
-        "######....######",
-        "################",
-      ],
-      frog: [
-        "..###......###..",
-        ".#####....#####.",
-        ".##.##....##.##.",
-        ".#####....#####.",
-        "################",
-        "################",
-        "##.##########.##",
-        "###.########.###",
-        "####........####",
-        ".##############.",
-        "..############..",
-        ".##.########.##.",
-        "###..######..###",
-        "####........####",
-      ],
-      heart: [
-        "..###...###..",
-        ".#####.#####.",
-        "##.##########",
-        "#############",
-        "#############",
-        ".###########.",
-        "..#########..",
-        "...#######...",
-        "....#####....",
-        ".....###.....",
-        "......#......",
-      ],
-    };
-    const SPRITE_NAMES = Object.keys(SPRITES);
-
-    let glitches = [];          // { x, y, t, seed, img, w, h, color } x/y in CSS px on the canvas
-    let glitchRaf = null;
-    let glitchChat = false;
-    let gdpr = 1;
-    let lastSprite = -1, lastColor = -1;
-
-    // Like the trail, the canvas only has pixels while a glitch plays: sized on the first press,
-    // emptied (0×0) once the last glitch is gone.
-    function sizeGlitch() {
-      gdpr = Math.min(window.devicePixelRatio || 1, 2);
-      const r = glitchCanvas.getBoundingClientRect();
-      glitchCanvas.width = Math.round(r.width * gdpr);
-      glitchCanvas.height = Math.round(r.height * gdpr);
-    }
-    function emptyGlitch() {
-      glitchCanvas.width = 0;
-      glitchCanvas.height = 0;
-    }
-    emptyGlitch();
-    window.addEventListener("resize", () => {
-      if (glitches.length) sizeGlitch();
-    });
-
-    document.addEventListener("herochatchange", (e) => {
-      glitchChat = e.detail.active;
-    });
-
-    // Cheap repeatable hash, so a glitch state holds for GLITCH_STEP ms at a time
-    function hash(a, b, c) {
-      let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
-      h = (h ^ (h >>> 13)) * 1274126177;
-      return (h ^ (h >>> 16)) >>> 0;
-    }
-    function pickOther(n, last) {
-      const i = Math.floor(Math.random() * (n - 1));
-      return i >= last && last >= 0 ? i + 1 : i;
-    }
-
-    // The sprite at 1 canvas px per sprite px, scaled up later with smoothing off so it stays
-    // crisp. "art": the sprite in the color over a checkerboard (halftone) shadow down and to
-    // the right. "block": a block of the color with a checkered edge and the sprite cut into
-    // it in black, flashed in while it glitches. All three are the same size, so slices line up.
-    function bakeSprite(rows, color, mode) {
-      const sw = rows[0].length, sh = rows.length;
-      const w = sw + PAD * 2, h = sh + PAD * 2;
-      const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
-      const x = c.getContext("2d");
-      const on = (i, j) => rows[j - PAD] && rows[j - PAD][i - PAD] === "#";
-      x.fillStyle = color;
-      if (mode === "block") {
-        x.fillRect(1, 1, w - 2, h - 2);
-        for (let i = 0; i < w; i++) {
-          for (let j = 0; j < h; j++) {
-            if ((i === 0 || j === 0 || i === w - 1 || j === h - 1) && (i + j) % 2 === 0) x.fillRect(i, j, 1, 1);
-          }
-        }
-        x.fillStyle = "#000";
-      } else {
-        for (let i = 0; i < w; i++) {
-          for (let j = 0; j < h; j++) {
-            if (!on(i, j) && (on(i - 1, j - 1) || on(i - 2, j - 2)) && (i + j) % 2 === 0) x.fillRect(i, j, 1, 1);
-          }
-        }
-      }
-      for (let i = 0; i < w; i++) {
-        for (let j = 0; j < h; j++) if (on(i, j)) x.fillRect(i, j, 1, 1);
-      }
-      return { img: c, w, h };
-    }
-
-    function drawGlitches(now) {
-      gctx.setTransform(1, 0, 0, 1, 0, 0);
-      gctx.clearRect(0, 0, glitchCanvas.width, glitchCanvas.height);
-      gctx.imageSmoothingEnabled = false;
-
-      glitches = glitches.filter((g) => now - g.t < GLITCH_LIFE);
-      for (const g of glitches) {
-        const age = Math.max(0, now - g.t);
-        const step = Math.floor(age / GLITCH_STEP);
-        const rnd = (k) => hash(step, k, g.seed);
-        // How torn up it is: heavy on arrival, calm with the odd spike while it holds,
-        // ramping up again as it leaves
-        const outT = Math.max(0, (age - (GLITCH_LIFE - GLITCH_OUT)) / GLITCH_OUT);
-        let amt = age < GLITCH_IN ? 1 - age / GLITCH_IN * 0.8 : 0.08;
-        if (age >= GLITCH_IN && rnd(1) % 6 === 0) amt = 0.55; // a spike
-        amt = Math.max(amt, outT * 1.4);
-        // Flicker: whole frames drop out on arrival and more and more on the way out
-        if (age < GLITCH_IN && rnd(2) % 3 === 0) continue;
-        if (outT > 0 && rnd(3) % 100 < outT * 70) continue;
-
-        const P = g.P;                       // CSS px per sprite px
-        const left = g.x - (g.w * P) / 2, top = g.y - (g.h * P) / 2;
-        const scale = gdpr * P;
-        const snap = (v) => Math.round(v * gdpr) / gdpr;
-
-        // Stray bars of the color around the block, a few each state
-        gctx.setTransform(gdpr, 0, 0, gdpr, 0, 0);
-        gctx.fillStyle = g.color;
-        const bars = Math.round(amt * 6);
-        for (let b = 0; b < bars; b++) {
-          const hb = rnd(10 + b);
-          const bw = P * (2 + (hb % 14));
-          const bh = P * (1 + ((hb >>> 4) % 2));
-          const bx = left + ((((hb >>> 6) % 1000) / 1000) * 1.8 - 0.4) * g.w * P;
-          const by = top + (((hb >>> 16) % 1000) / 1000) * g.h * P;
-          gctx.globalAlpha = 0.5 + ((hb >>> 3) % 5) / 10;
-          gctx.fillRect(snap(bx), snap(by), bw, bh);
-        }
-        gctx.globalAlpha = 1;
-
-        // The block, in horizontal slices. Each slice is a few sprite rows tall and shifts
-        // sideways by a random whole number of sprite px; while torn, some slices drop out.
-        let row = 0, s = 0;
-        while (row < g.h) {
-          const hs = rnd(100 + s);
-          const sliceH = Math.min(g.h - row, 1 + (hs % 4));
-          const shifted = (hs >>> 3) % 100 < amt * 60;
-          const dx = shifted ? ((((hs >>> 10) % 9) - 4) * amt * 3) | 0 : 0;
-          const gone = outT > 0 && (hs >>> 20) % 100 < outT * 55;
-          if (!gone) {
-            const y = top + row * P;
-            gctx.setTransform(1, 0, 0, 1, 0, 0);
-            // White ghost copy behind, offset to one side, while glitching
-            if (shifted && amt > 0.3) {
-              gctx.globalAlpha = 0.85;
-              gctx.globalCompositeOperation = "lighter";
-              gctx.drawImage(g.ghost, 0, row, g.w, sliceH,
-                Math.round((left + (dx + 2) * P) * gdpr), Math.round(y * gdpr), g.w * scale, sliceH * scale);
-              gctx.globalCompositeOperation = "source-over";
-              gctx.globalAlpha = 1;
-            }
-            // Torn slices sometimes flash to the solid block
-            const img = shifted && amt > 0.3 && (hs >>> 25) % 3 === 0 ? g.block : g.img;
-            gctx.drawImage(img, 0, row, g.w, sliceH,
-              Math.round((left + dx * P) * gdpr), Math.round(y * gdpr), g.w * scale, sliceH * scale);
-          }
-          row += sliceH;
-          s++;
-        }
-
-        // Scanlines: every other screen row of the block darkened a little
-        gctx.setTransform(gdpr, 0, 0, gdpr, 0, 0);
-        gctx.fillStyle = "rgba(0, 0, 0, 0.18)";
-        for (let yy = 0; yy < g.h * P; yy += 3) gctx.fillRect(snap(left), snap(top + yy), g.w * P, 1);
-      }
-      gctx.globalAlpha = 1;
-
-      if (glitches.length) {
-        glitchRaf = requestAnimationFrame(drawGlitches);
-      } else {
-        glitchRaf = null;
-        emptyGlitch();
-      }
-    }
-
-    // Each sprite and color is baked once, on its first use, and reused after
-    const bakedCache = new Map();
-    function bakedFor(name, color) {
-      const key = `${name}|${color}`;
-      if (!bakedCache.has(key)) {
-        const rows = SPRITES[name];
-        bakedCache.set(key, {
-          baked: bakeSprite(rows, color, "art"),
-          block: bakeSprite(rows, color, "block").img,
-          ghost: bakeSprite(rows, "#ffffff", "art").img,
-        });
-      }
-      return bakedCache.get(key);
-    }
-
-    function spawnGlitch(clientX, clientY) {
-      if (!glitchCanvas.width) sizeGlitch();
-      const r = glitchCanvas.getBoundingClientRect();
-      const si = pickOther(SPRITE_NAMES.length, lastSprite);
-      const ci = pickOther(GLITCH_COLORS.length, lastColor);
-      lastSprite = si;
-      lastColor = ci;
-      const { baked, block, ghost } = bakedFor(SPRITE_NAMES[si], GLITCH_COLORS[ci]);
-      // Whole CSS px per sprite px, sized off the widest sprite so they all read about the same
-      const target = r.width < 600 ? SPRITE_PX * 0.75 : SPRITE_PX;
-      const P = Math.max(4, Math.round(target / 16));
-      glitches.push({
-        x: Math.round(clientX - r.left), y: Math.round(clientY - r.top), t: performance.now(),
-        seed: (Math.random() * 1e6) | 0, img: baked.img, block, ghost, w: baked.w, h: baked.h,
-        color: GLITCH_COLORS[ci], P,
-      });
-      if (glitchRaf === null) glitchRaf = requestAnimationFrame(drawGlitches);
-    }
-
-    // A press on the hero's empty space (not its links, buttons, the chat bar or a chat bubble)
-    // glitches the moment it goes down, a finger or a mouse button alike, so swipes and scrolls
-    // that start on the hero count too. Pointer events rather than `click`, which iOS Safari
-    // doesn't send for taps on non-interactive areas.
-    heroCell.addEventListener("pointerdown", (e) => {
-      if (glitchChat || !e.isPrimary || e.button !== 0) return;
-      if (e.target.closest("a, button, input, .site-header")) return;
-      spawnGlitch(e.clientX, e.clientY);
-    });
-  }
-
-  // Case study pages: mark the link of the section in view, the last one to pass the top third
+  // Case study pages and for-recruiters/: mark the link of the section in view, the last one to pass the top third
   // of the window (or the very last at the bottom of the page)
   const tocLinks = [...document.querySelectorAll(".case-toc a")];
   if (tocLinks.length) {
